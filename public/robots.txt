@@ -1,0 +1,25 @@
+# Only read when it sits at the root of a domain, so it has no effect under
+# <user>.github.io/nils-homepage/. It starts working once the site has its own
+# address. Search engines are left out on purpose: they have to fetch the page
+# to see its noindex tag.
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Meta-ExternalAgent
+User-agent: FacebookBot
+User-agent: PerplexityBot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: Diffbot
+Disallow: /
+
+User-agent: *
+Allow: /

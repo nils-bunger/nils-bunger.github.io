@@ -1,149 +1,189 @@
-/* nils-homepage: one scrolling page, side column, year rail ---------------- */
-/* One palette, no light/dark switch. */
-
-/* One palette, no light/dark switch (defaultTheme in hugo.toml). Every text
-   colour clears WCAG AA (4.5:1) on the surface it sits on. */
+/* One light theme. Text colours clear 4.5:1 on --paper. */
 :root {
-  --theme:     #faf9f7;
-  --entry:     #ffffff;
-  --primary:   #2a2d31;   /* headings 12.9:1 */
-  --content:   #383c41;   /* body 10.1:1 */
-  --secondary: #666c72;   /* muted 5.2:1 */
-  --tertiary:  #e8e5e0;
-  --border:    #e2dfd9;
-  --code-bg:   #f1efeb;
-  --code-block-bg: #24272b;
-  --main-width: 1120px;
+  --paper: #f3f6f4;
+  --ink: #12211f;
+  --text: #33423f;
+  --muted: #55645f;
+  --line: #cfd8d4;
+  --teal: #0c6f68;
+  --teal-soft: #a9cbc5;
+  --marker: #b93a0b;      /* only ever the reading position */
 
-  --accent:       #0c6f68;   /* links 5.7:1 */
-  --accent-hover: #0a5b55;
-  --a1: #2b524e; --a2: #356661; --a3: #3d7169; --a4: #a8c9c4; --a5: #cadedb;
-  --rail: #cadedb;
-
-  /* Motion tokens (strong ease-out for entrances, ease-out for hover). */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--theme); }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--theme); color: var(--content);
-  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-text-size-adjust: 100%;
+  margin: 0; color: var(--text);
+  font: 400 1.0625rem/1.6 'Schibsted Grotesk Variable', system-ui, sans-serif;
 }
-h1, h2, h3 { color: var(--primary); line-height: 1.25; }
-.main { max-width: var(--main-width); margin: 0 auto; padding: 0 1.5rem 4rem; }
-.cv a { color: var(--accent); }
-.cv a:hover { color: var(--accent-hover); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { color: var(--ink); line-height: 1.2; text-wrap: balance; }
+a { color: var(--teal); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 2px; }
+.period:focus { outline: none; }
 
 /* ---------- layout ---------- */
-.cv {
-  display: grid; grid-template-columns: 240px minmax(0, 1fr);
-  column-gap: 3.5rem; align-items: start; margin-top: 3rem;
+.page {
+  max-width: 76rem; margin: 0 auto; padding: 0 2.5rem;
+  display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); column-gap: clamp(3rem, 7vw, 7rem);
 }
-.cv-side { position: sticky; top: 3rem; }
-.cv-side h1 { font-size: 1.9rem; margin: 0 0 .2rem; letter-spacing: -.02em; }
-.cv-role { color: var(--secondary); margin: 0 0 1.75rem; }
-
-.cv-nav ul, .cv-links { list-style: none; margin: 0; padding: 0; }
-.cv-nav a {
-  display: block; padding: .45rem 0 .45rem .8rem; text-decoration: none;
-  color: var(--secondary); border-left: 3px solid var(--border);
-  transition: color 150ms ease, border-color 150ms ease;
+.side {
+  position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem;
+  padding: 3rem 0 2.5rem; display: flex; flex-direction: column; gap: 2.5rem;
 }
-.cv-nav a[aria-current] { color: var(--primary); font-weight: 600; border-left-color: var(--accent); }
-.cv-links { display: flex; gap: 1rem; margin-top: 1.75rem; font-size: .9rem; }
+main { padding: 3rem 0 5rem; min-width: 0; }
 
-.sec { margin-bottom: 3.5rem; }
-.sec h2 {
-  font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--secondary); margin: 0 0 1.1rem; font-weight: 600;
+.who h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
+.who p { margin-top: .25rem; line-height: 1.45; color: var(--muted); }
+.who nav { display: flex; flex-wrap: wrap; gap: 0 .9rem; margin-top: .7rem; font-size: .9rem; }
+.who nav a { padding: .3rem 0; color: var(--ink); text-decoration-color: var(--line); }
+
+.pitch {
+  font-size: clamp(1.75rem, 1.1rem + 2.5vw, 3rem); line-height: 1.15; font-weight: 500;
+  letter-spacing: -.025em; color: var(--ink); max-width: 20em; text-wrap: pretty;
+  margin-top: -.15em;
 }
-.cv-pitch { font-size: 1.4rem; line-height: 1.4; color: var(--primary); max-width: 34em; margin: 0; }
 
-/* ---------- experience / education rows with the year rail ---------- */
-.rows { display: flex; flex-direction: column; gap: 1rem; }
-.row { display: flex; gap: 1.25rem; }
-.rl { flex: 0 0 44px; position: relative; font-size: .8rem; color: var(--secondary);
-      font-variant-numeric: tabular-nums; }
-.yr { position: absolute; left: 0; top: .15rem; z-index: 1; background: var(--theme); padding-right: 4px; line-height: 1.2; }
-/* The rail runs through the gap to the next row, so the line is continuous. */
-.rail { position: absolute; left: 21px; top: .5rem; bottom: -1rem; width: 2px; background: var(--rail); transform-origin: top; }
-.row:last-child .rail { bottom: 0; }
+section { margin-top: 6rem; scroll-margin-top: 3rem; }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.015em; padding-bottom: 1.25rem; }
+h3 { font-size: 1.1875rem; font-weight: 650; letter-spacing: -.01em; }
 
-.card {
-  flex: 1; min-width: 0; background: var(--entry); border: 1px solid var(--border);
-  border-left: 6px solid var(--a1); border-radius: 6px; padding: 1rem 1.25rem;
+.period, .project, .checks li { border-top: 1px solid var(--line); padding: 1.5rem 0 2.25rem; }
+.period { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; }
+.dates { font-size: .9375rem; color: var(--muted); font-variant-numeric: tabular-nums; transition: color 200ms ease; }
+.period.on .dates { color: var(--marker); }
+.org { color: var(--muted); }
+.period ul { margin-top: .75rem; display: grid; gap: .5rem; max-width: 36rem; }
+
+.project { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; color: inherit; text-decoration: none; }
+.project p { max-width: 36rem; }
+.project svg { width: 1em; height: 1em; margin-left: .4em; vertical-align: -.12em; transition: transform 200ms var(--out); }
+svg { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.checks li { display: flex; gap: 1rem; padding: 1.125rem 0; }
+.checks svg { flex: none; width: 1.4rem; height: 1.4rem; stroke-width: 2.4; }
+.checks p { color: var(--muted); }
+
+footer { margin-top: 6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.5rem; }
+footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 500; letter-spacing: -.015em; color: var(--ink); }
+.button {
+  background: var(--teal); color: #fff; text-decoration: none; font-weight: 600;
+  padding: .75rem 1.25rem; border-radius: 6px; transition: transform 160ms var(--out), background-color 160ms ease;
 }
-.card.a2 { border-left-color: var(--a2); } .card.a3 { border-left-color: var(--a3); }
-.card.a4 { border-left-color: var(--a4); } .card.a5 { border-left-color: var(--a5); }
-.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
-.card h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
-.dates { font-size: .8rem; color: var(--secondary); }
-.org { margin: .1rem 0 0; color: var(--secondary); font-size: .9rem; }
-.card ul { margin: .6rem 0 0; padding-left: 1.1rem; }
+.button:active { transform: scale(.97); }
 
-/* ---------- projects, tags ---------- */
-.projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
-.proj { display: block; background: var(--entry); border: 1px solid var(--border); border-radius: 6px;
-        padding: 1rem 1.25rem; text-decoration: none; color: var(--content); }
-.proj strong { display: block; color: var(--primary); }
-.proj span { font-size: .9rem; }
-.tags { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0 0 1rem; }
-.tags li { background: var(--a5); color: #16302d; border-radius: 999px; padding: .15rem .8rem; font-size: .9rem; }
-.tags.certs li { background: none; color: var(--primary); border: 1px solid var(--a4); border-radius: 6px; }
+/* ---------- timeline ----------
+   --at is the distance from today (0) to the oldest entry (1). It runs down the
+   side column, and across the top of a narrow screen. */
+.time { flex: 1; min-height: 0; padding: .5rem 0; font-size: .8125rem; line-height: 1; }
+.track { position: relative; height: 100%; --axis: 3.25rem; }
+.tick { position: absolute; top: calc(var(--at) * 100%); left: var(--axis); width: .4rem; height: 1px; background: #9fb0aa; }
+.tick.year { width: .8rem; }
+.tick b {
+  position: absolute; right: calc(100% + .5rem); transform: translateY(-50%);
+  font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.tick.year { left: calc(var(--axis) - .2rem); }
+
+.bar {
+  position: absolute; top: calc(var(--at) * 100%); height: calc(var(--len) * 100%);
+  left: calc(var(--axis) + 1.1rem); right: 0;
+  display: flex; gap: .6rem; padding-bottom: 2px; color: var(--ink); text-decoration: none;
+}
+.bar i { flex: none; width: .5rem; border-radius: 2px; background: var(--teal); transition: background-color 250ms ease; }
+.bar span { align-self: center; line-height: 1.2; color: var(--muted); transition: color 250ms ease; }
+.reading .bar:not(.on) i { background: var(--teal-soft); }
+.bar.on span { color: var(--ink); }
+
+.head { position: absolute; top: 0; left: 0; right: 0; height: 0; pointer-events: none; transition: opacity 250ms ease; }
+.head.done { opacity: 0; }
+.head::before {
+  content: ''; position: absolute; top: -1px; height: 2px; background: var(--marker);
+  left: calc(var(--axis) - .25rem); width: 2rem;
+}
+.head output {
+  position: absolute; top: 0; right: calc(100% - var(--axis) + .25rem); translate: 0 -50%;
+  background: var(--marker); color: #fff; font-weight: 600; font-variant-numeric: tabular-nums;
+  padding: .3rem .45rem; border-radius: 3px; white-space: nowrap;
+}
 
 /* ---------- motion ----------
-   Seen once per visit, so this is the "rare" tier: a gentle rise per section,
-   the rail drawing down, year marks popping in. transform + opacity only. */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-@keyframes draw { from { transform: scaleY(0); } }
-@keyframes pop  { from { opacity: 0; transform: scale(.94); } }
+   Opening: the pitch leads, the timeline draws itself back through the years,
+   the marker lands last. After that things only move because you scroll. */
+@keyframes word { from { opacity: 0; transform: translateY(.45em); filter: blur(5px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes tick { from { opacity: 0; transform: scaleX(0); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-.in, .sec { animation: rise 520ms var(--ease-out) var(--d, 0ms) backwards; }
-.rail { animation: draw 900ms var(--ease-in-out) 250ms backwards; }
-.yr   { animation: pop 400ms var(--ease-out) 500ms backwards; }
+.pitch span { display: inline-block; animation: word 700ms var(--out) calc(var(--i) * 550ms) backwards; }
+.tick { transform-origin: left; animation: tick 400ms var(--out) calc(200ms + var(--at) * 700ms) backwards; }
+.bar i { transform-origin: top; animation: grow 600ms var(--out) calc(250ms + var(--at) * 700ms) backwards; }
+.bar span { animation: fade 400ms ease calc(450ms + var(--at) * 700ms) backwards; }
+.head output, .head::before { animation: fade 300ms ease 1000ms backwards; }
 
-/* Where the browser can tie animation to scroll, sections below the fold
-   rise as they arrive instead of all at load. */
-@supports (animation-timeline: view()) {
-  .sec { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @supports (animation-timeline: view()) {
+    .period, .project, footer { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry min(70%, 12rem); }
+    .checks path { stroke-dasharray: 1; animation: check linear both; animation-timeline: view(); animation-range: entry 100% cover 30%; }
+  }
 }
-
-.lift { transition: transform 180ms var(--ease-out), box-shadow 180ms ease; }
-.lift:active { transform: scale(.985); }
-@media (hover: hover) {
-  .lift:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(42,45,49,.08); }
-  .cv-nav a:hover { color: var(--primary); border-left-color: var(--accent); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .in, .sec, .rail, .yr { animation: none; }
-  .lift { transition: none; }
-  .lift:hover, .lift:active { transform: none; box-shadow: none; }
+  .pitch span { animation: fade 400ms ease; }
+  .tick, .bar i, .bar span, .head output, .head::before { animation: none; }
+  .button:active, .project:hover svg { transform: none !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .who nav a:hover { text-decoration-color: currentColor; }
+  .bar:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  .button:hover { background: #0a5953; }
+  a.project:hover h3 { color: var(--teal); }
+  a.project:hover svg { transform: translateX(4px); }
 }
 
-/* ---------- narrow screens (em, so large default fonts get it too) ---------- */
-@media (max-width: 52em) {
-  .cv { grid-template-columns: minmax(0, 1fr); margin-top: 2rem; }
-  .cv-side { position: static; margin-bottom: 2.5rem; }
-  .cv-nav { overflow-x: auto; margin-bottom: 1.25rem; }
-  .cv-nav ul { display: flex; gap: 1rem; }
-  .cv-nav a { border-left: 0; border-bottom: 3px solid var(--border); padding: .4rem 0; white-space: nowrap; }
-  .cv-nav a[aria-current] { border-bottom-color: var(--accent); }
-  .cv-links { margin-top: 0; }
-  .rl { display: none; }
-  .row { display: block; }
+/* ---------- narrow: the timeline turns into a strip that stays on top ---------- */
+@media (max-width: 56rem) {
+  .page { display: block; padding: 0 1.25rem; }
+  .side { display: contents; }
+  .who { padding-top: 1.75rem; }
+  main { padding-top: 2.25rem; }
+  .time {
+    position: sticky; top: 0; z-index: 2; margin: 1.25rem -1.25rem 0; padding: 2.1rem 1.25rem 1.5rem;
+    background: var(--paper); border-bottom: 1px solid var(--line); font-size: .75rem;
+  }
+  .track { height: 1.25rem; }
+  .tick, .tick.year { top: 0; left: auto; right: calc(var(--at) * 100%); width: 1px; height: .3rem; transform-origin: top; }
+  .tick.year { height: .55rem; }
+  .tick b { right: auto; left: 50%; top: 1.5rem; transform: translateX(-50%); }
+  /* The link is taller than the bar it draws, so a thumb can hit it. */
+  .bar { top: -.6rem; height: 2.6rem; left: auto; right: calc(var(--at) * 100%); width: calc(var(--len) * 100%); padding: 0 0 0 2px; align-items: center; }
+  .bar i { width: 100%; height: .5rem; }
+  .bar span { display: none; }
+  .bar i { animation-name: fade; }
+  .head { left: auto; right: 0; width: 0; height: 1.25rem; }
+  .head::before { left: -1px; top: -.35rem; width: 2px; height: 1.7rem; }
+  .head output { right: auto; left: 0; top: -.35rem; translate: -50% -100%; }
+
+  section { margin-top: 4rem; scroll-margin-top: 6.5rem; }
+  .period, .project { display: block; }
+  .dates { margin-bottom: .35rem; }
+  .project p { margin-top: .25rem; }
 }
 
-/* ---------- print ---------- */
+/* ---------- print: a plain one-column CV ---------- */
 @media print {
-  .cv { display: block; margin-top: 0; }
-  .cv-side { position: static; margin-bottom: 1.5rem; }
-  .cv-nav, .rl { display: none; }
-  .row { display: block; }
-  .card, .proj { break-inside: avoid; box-shadow: none; }
-  .in, .sec { animation: none; }
+  .page, .period, .project { display: block; }
+  .side { display: block; position: static; height: auto; min-height: 0; padding: 0; }
+  .time, .who nav { display: none; }
+  main { padding: 1.5rem 0 0; }
+  section, footer { margin-top: 1.5rem; }
+  .period, .project, .checks li { break-inside: avoid; padding: .75rem 0; }
+  h2 { break-after: avoid; }
+  *, *::before, *::after { animation: none !important; }
+  .button { background: none; color: var(--teal); padding: 0; }
 }

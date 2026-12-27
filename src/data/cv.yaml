@@ -1,80 +1,85 @@
 # ---------------------------------------------------------------------------
-# CV content: this is the ONLY file you edit to change what the page says.
-# (Name, role, description and links are at the top of the file.)
-# Everything below is PLACEHOLDER until the real CV goes in.
+# Everything the page says. This is the only file to edit for content.
+# Text in [brackets] is placeholder until the real CV goes in.
 #
-# entries: work and education, newest first.
-#   side: left  = work (shown under Experience)
-#         right = education (shown under Education)
-#   start / end: "YYYY-MM"; end can be "present".
-#   accent: 1..5, teal shade of the card edge (1 darkest).
-#   bullets: 2-3 short lines: what you built, with what, what it changed.
+# This repo is PUBLIC, so this file is too. Put nothing here (or in an older
+# commit) that should not be readable by anyone.
+#
+# work / education: newest first. start and end are years; end can be "present".
+# `short` is the label next to the bar on the timeline. Older jobs can share
+# one entry. A section with no entries disappears from the page.
 # ---------------------------------------------------------------------------
 
 name: "Nils"
 role: "Software test & automation engineer"
-description: "CV of Nils, software test & automation engineer."
-links:
-  - { name: "GitHub", url: "https://github.com/noodle-" }
-  - { name: "LinkedIn", url: "https://www.linkedin.com/in/nils-b%C3%BCnger/" }
-# No email on purpose: a mailto on a public page gets harvested.
+place: "[City]"
+languages: "[Languages you work in]"
 
-about: "[Two sentences: what you do, for whom, and one concrete result.]"
+# The one big sentence at the top. Aim for 15 to 25 words.
+pitch: "[One sentence on what you do, who it helps, and why somebody should keep reading.]"
 
-entries:
+linkedin: "https://www.linkedin.com/in/nils-b%C3%BCnger/"
+github: "https://github.com/noodle-"
+# No email on purpose: an address on a public page gets harvested.
+
+work:
   - title: "[Current role]"
-    org: "[Employer]"
-    start: "2024-01"
-    end: "present"
-    side: left
-    accent: 1
-    bullets:
-      - "[What you built, with which tools]"
-      - "[What it changed, with a number if possible]"
+    org: "[Employer A]"
+    short: "[Employer A]"
+    start: 2024
+    end: present
+    points:
+      - "[The thing you are responsible for, and for whom. One line, two at most.]"
+      - "[Something you built, with the tools you used.]"
+      - "[What got better because of it, with a number if you have one.]"
 
   - title: "[Previous role]"
-    org: "[Employer]"
-    start: "2021-11"
-    end: "2023-12"
-    side: left
-    accent: 2
-    bullets:
-      - "[Bullet]"
-      - "[Bullet]"
+    org: "[Employer B]"
+    short: "[Employer B]"
+    start: 2021
+    end: 2023
+    points:
+      - "[Something you built, with the tools you used.]"
+      - "[What got better because of it, with a number if you have one.]"
 
   - title: "[Earlier role]"
-    org: "[Employer]"
-    start: "2021-01"
-    end: "2021-10"
-    side: left
-    accent: 3
-    bullets: []
+    org: "[Employer C]"
+    short: "[Employer C]"
+    start: 2021
+    end: 2021
+    points:
+      - "[One line is enough for older roles.]"
 
+education:
   - title: "[Degree]"
-    org: "[Institution]"
-    start: "2015-09"
-    end: "2019-07"
-    side: right
-    accent: 4
-    bullets: []
+    org: "[University]"
+    short: "[University]"
+    start: 2015
+    end: 2019
+    points: []
 
+# url is optional. Without it the project is plain text.
 projects:
   - title: "[Project one]"
-    summary: "[One line on what it is and what it shows]"
+    text: "[What it does, what you used, and what it shows about how you work.]"
     url: ""
   - title: "[Project two]"
-    summary: "[One line]"
+    text: "[What it does, what you used, and what it shows about how you work.]"
     url: ""
   - title: "[Project three]"
-    summary: "[One line]"
+    text: "[What it does, what you used, and what it shows about how you work.]"
     url: ""
 
 skills:
-  - "[Skill]"
-  - "[Skill]"
-  - "[Skill]"
-  - "[Skill]"
+  - name: "[Test automation]"
+    items: "[tools and frameworks you would be happy to be asked about]"
+  - name: "[Process automation]"
+    items: "[tools and platforms]"
+  - name: "[Languages and infrastructure]"
+    items: "[programming languages, CI, containers]"
 
 certifications:
-  - "[Certificate or badge]"
-  - "[Certificate or badge]"
+  - name: "[Certificate]"
+    by: "[Issuer, year]"
+
+closing: "This is the short version. The full CV is a message away."
