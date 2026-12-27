@@ -1,157 +1,139 @@
-/* nils-homepage — teal accent + CV timeline ------------------------------ */
+/* nils-homepage: one scrolling page, side column, year rail ---------------- */
 
-/* One palette, no light/dark switch — see defaultTheme in hugo.toml.
-   Softened from PaperMod's defaults: paper-white instead of #fff, near-black
-   instead of black, and a teal ramp pulled back off the neon end. Every text
-   colour below clears WCAG AA (4.5:1) against the surface it sits on —
-   verified in-browser against the rendered page, worst case 4.55:1. */
+/* One palette, no light/dark switch (defaultTheme in hugo.toml). Every text
+   colour clears WCAG AA (4.5:1) on the surface it sits on. */
 :root {
-  /* PaperMod's own variables */
-  --theme:     #faf9f7;   /* page — warm off-white, not stark white */
+  --theme:     #faf9f7;
   --entry:     #ffffff;
-  --primary:   #2a2d31;   /* headings   — 12.9:1 on --theme */
-  --content:   #383c41;   /* body text  — 10.1:1 */
-  --secondary: #666c72;   /* muted text —  5.2:1 */
+  --primary:   #2a2d31;   /* headings 12.9:1 */
+  --content:   #383c41;   /* body 10.1:1 */
+  --secondary: #666c72;   /* muted 5.2:1 */
   --tertiary:  #e8e5e0;
   --border:    #e2dfd9;
   --code-bg:   #f1efeb;
   --code-block-bg: #24272b;
+  --main-width: 1120px;
 
-  /* CV timeline — muted teal ramp. Measured against the rendered page, not
-     estimated: every card ratio below is the browser's own computed colour
-     put through the WCAG formula, including the --card-dim alpha. */
-  --accent:       #0c6f68;   /* links — 5.7:1 on --theme */
+  --accent:       #0c6f68;   /* links 5.7:1 */
   --accent-hover: #0a5b55;
-  --a1: #2b524e;             /* white ink — 8.7:1 */
-  --a2: #356661;             /* white ink — 6.5:1 */
-  --a3: #3d7169;             /* white ink — 5.6:1, lightest that still takes it */
-  --a4: #a8c9c4;             /* from here down, dark ink — 7.9:1 */
-  --a5: #cadedb;             /* dark ink — 10.0:1 */
-  --card-ink:      #ffffff;
-  --card-ink-dark: #16302d;
-  /* Secondary card text is dimmed with alpha, so its real contrast is the
-     blend against the card, not the ink's own ratio. 0.85 is the floor that
-     keeps the worst case (dates on --a3) at 4.55:1. Lower it and that line
-     drops below AA. */
-  --card-dim: .85;
-  --axis: rgba(0,0,0,.18);
+  --a1: #2b524e; --a2: #356661; --a3: #3d7169; --a4: #a8c9c4; --a5: #cadedb;
+  --rail: #cadedb;
+
+  /* Motion tokens (strong ease-out for entrances, ease-out for hover). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-.post-content a { color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
-.post-content a:hover { color: var(--accent-hover); }
-#menu a:hover { color: var(--accent); }
+.main { max-width: var(--main-width); }
+.post-content a, .cv a { color: var(--accent); }
+.cv a:hover { color: var(--accent-hover); }
 
-/* ---------- CV header ---------- */
-.cv { max-width: 900px; margin: 0 auto; }
-.cv-head { text-align: center; margin: 2.5rem 0 3rem; }
-.cv-head h1 { font-size: 2.4rem; margin: 0 0 .35rem; letter-spacing: -.02em; }
-.cv-tagline { color: var(--secondary); font-size: 1.05rem; margin: 0 0 1rem; }
-.cv-intro { max-width: 60ch; margin: 0 auto; color: var(--secondary); }
+/* ---------- layout ---------- */
+.cv {
+  display: grid; grid-template-columns: 240px minmax(0, 1fr);
+  column-gap: 3.5rem; align-items: start; margin-top: 3rem;
+}
+.cv-side { position: sticky; top: 3rem; }
+.cv-side h1 { font-size: 1.9rem; margin: 0 0 .2rem; letter-spacing: -.02em; }
+.cv-role { color: var(--secondary); margin: 0 0 1.75rem; }
 
-/* ---------- timeline ---------- */
-.tl { position: relative; margin: 0 auto 3rem; }
+.cv-nav ul, .cv-links { list-style: none; margin: 0; padding: 0; }
+.cv-nav a {
+  display: block; padding: .45rem 0 .45rem .8rem; text-decoration: none;
+  color: var(--secondary); border-left: 3px solid var(--border);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.cv-nav a[aria-current] { color: var(--primary); font-weight: 600; border-left-color: var(--accent); }
+.cv-links { display: flex; gap: 1rem; margin-top: 1.75rem; font-size: .9rem; }
 
-.tl-axis {
-  position: absolute; left: 50%; top: 0; bottom: 0;
-  width: 1px; background: var(--axis); transform: translateX(-.5px);
+.sec { margin-bottom: 3.5rem; }
+.sec h2 {
+  font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--secondary); margin: 0 0 1.1rem; font-weight: 600;
+}
+.cv-pitch { font-size: 1.4rem; line-height: 1.4; color: var(--primary); max-width: 34em; margin: 0; }
+
+/* ---------- experience / education rows with the year rail ---------- */
+.rows { display: flex; flex-direction: column; gap: 1rem; }
+.row { display: flex; gap: 1.25rem; }
+.rl { flex: 0 0 44px; position: relative; font-size: .8rem; color: var(--secondary);
+      font-variant-numeric: tabular-nums; }
+.yr { position: absolute; left: 0; top: .15rem; z-index: 1; background: var(--theme); padding-right: 4px; line-height: 1.2; }
+/* The rail runs through the gap to the next row, so the line is continuous. */
+.rail { position: absolute; left: 21px; top: .5rem; bottom: -1rem; width: 2px; background: var(--rail); transform-origin: top; }
+.row:last-child .rail { bottom: 0; }
+
+.card {
+  flex: 1; min-width: 0; background: var(--entry); border: 1px solid var(--border);
+  border-left: 6px solid var(--a1); border-radius: 6px; padding: 1rem 1.25rem;
+}
+.card.a2 { border-left-color: var(--a2); } .card.a3 { border-left-color: var(--a3); }
+.card.a4 { border-left-color: var(--a4); } .card.a5 { border-left-color: var(--a5); }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.card h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+.dates { font-size: .8rem; color: var(--secondary); }
+.org { margin: .1rem 0 0; color: var(--secondary); font-size: .9rem; }
+.card ul { margin: .6rem 0 0; padding-left: 1.1rem; }
+
+/* ---------- projects, tags ---------- */
+.projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.proj { display: block; background: var(--entry); border: 1px solid var(--border); border-radius: 6px;
+        padding: 1rem 1.25rem; text-decoration: none; color: var(--content); }
+.proj strong { display: block; color: var(--primary); }
+.proj span { font-size: .9rem; }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0 0 1rem; }
+.tags li { background: var(--a5); color: #16302d; border-radius: 999px; padding: .15rem .8rem; font-size: .9rem; }
+.tags.certs li { background: none; color: var(--primary); border: 1px solid var(--a4); border-radius: 6px; }
+
+/* ---------- motion ----------
+   Seen once per visit, so this is the "rare" tier: a gentle rise per section,
+   the rail drawing down, year marks popping in. transform + opacity only. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes draw { from { transform: scaleY(0); } }
+@keyframes pop  { from { opacity: 0; transform: scale(.94); } }
+
+.in, .sec { animation: rise 520ms var(--ease-out) var(--d, 0ms) backwards; }
+.rail { animation: draw 900ms var(--ease-in-out) 250ms backwards; }
+.yr   { animation: pop 400ms var(--ease-out) 500ms backwards; }
+
+/* Where the browser can tie animation to scroll, sections below the fold
+   rise as they arrive instead of all at load. */
+@supports (animation-timeline: view()) {
+  .sec { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
 }
 
-.tl-year {
-  position: absolute; left: 50%; transform: translate(-50%, -50%);
-  font-size: .78rem; color: var(--secondary);
-  background: var(--theme); padding: .15rem .45rem; line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.tl-item { position: absolute; width: calc(50% - 22px); }
-.tl-left  { left: 0; }
-.tl-right { right: 0; }
-
-/* min-height, not height: the slot is sized from the dates, but if the text
-   needs more room (large default font size, long role title) the card grows
-   instead of silently cutting the content off. z-index keeps a grown card
-   painting over its neighbour rather than blending into it. */
-.tl-card {
-  min-height: 100%; box-sizing: border-box;
-  position: relative; z-index: 1;
-  border-radius: 10px; padding: .85rem 1rem;
-  color: var(--card-ink);
-  display: flex; flex-direction: column;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-.tl-item:hover .tl-card {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0,0,0,.18);
-  z-index: 2;
-}
-
-.a1 .tl-card { background: var(--a1); }
-.a2 .tl-card { background: var(--a2); }
-.a3 .tl-card { background: var(--a3); }
-.a4 .tl-card { background: var(--a4); }
-.a5 .tl-card { background: var(--a5); }
-/* lighter shades need dark text for contrast */
-.a4 .tl-card, .a5 .tl-card { color: var(--card-ink-dark); }
-
-/* color: inherit is load-bearing. .tl-title is an <h2>, and PaperMod styles
-   headings with `color: var(--primary)` — a direct rule, which beats the card
-   ink arriving by inheritance. Without this the titles render near-black on
-   the dark cards: 1.47:1 on --a1, effectively unreadable. */
-.tl-title   { font-size: 1rem; margin: 0; line-height: 1.25; font-weight: 650;
-              color: inherit; }
-.tl-org     { margin: .15rem 0 0; font-size: .9rem; }
-.tl-dates   { margin: .3rem 0 0; font-size: .75rem;
-              font-variant-numeric: tabular-nums; }
-.tl-summary { margin: .5rem 0 0; font-size: .82rem; }
-/* One dim level, not three. Hierarchy comes from size and weight above; the
-   old .75 on dates was the main AA failure among the secondary lines. */
-.tl-org, .tl-dates, .tl-summary { opacity: var(--card-dim); }
-
-/* connector nub to the axis */
-.tl-item::after {
-  content: ""; position: absolute; top: 14px; width: 14px; height: 1px;
-  background: var(--axis);
-}
-.tl-left::after  { right: -16px; }
-.tl-right::after { left:  -16px; }
-
-/* ---------- links ---------- */
-.cv-links ul {
-  list-style: none; padding: 0; display: flex; gap: 1.25rem;
-  justify-content: center; flex-wrap: wrap;
-}
-.cv-links a { color: var(--accent); text-transform: capitalize; }
-
-/* ---------- single column: narrow screens, and large default font sizes ----
-   The breakpoint is in em on purpose. em media queries scale with the reader's
-   browser font-size setting, so someone running 24px text drops to the roomier
-   one-column layout on a desktop too, instead of squeezing into half-width
-   columns sized for 16px. */
-@media (max-width: 44em) {
-  .tl-axis { left: 8px; }
-  .tl-year { left: 8px; transform: translate(-50%, -50%); font-size: .7rem; }
-  .tl-item, .tl-left, .tl-right {
-    left: 34px; right: 0; width: calc(100% - 34px);
-  }
-  .tl-item::after { left: -18px; right: auto; }
+.lift { transition: transform 180ms var(--ease-out), box-shadow 180ms ease; }
+.lift:active { transform: scale(.985); }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(42,45,49,.08); }
+  .cv-nav a:hover { color: var(--primary); border-left-color: var(--accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tl-card { transition: none; }
-  .tl-item:hover .tl-card { transform: none; }
+  .in, .sec, .rail, .yr { animation: none; }
+  .lift { transition: none; }
+  .lift:hover, .lift:active { transform: none; box-shadow: none; }
 }
 
-/* ---------- print ----------
-   Browsers drop background colours when printing unless told otherwise, which
-   would leave white card text on white paper. This is a CV — it has to print. */
+/* ---------- narrow screens (em, so large default fonts get it too) ---------- */
+@media (max-width: 52em) {
+  .cv { grid-template-columns: minmax(0, 1fr); margin-top: 2rem; }
+  .cv-side { position: static; margin-bottom: 2.5rem; }
+  .cv-nav { overflow-x: auto; margin-bottom: 1.25rem; }
+  .cv-nav ul { display: flex; gap: 1rem; }
+  .cv-nav a { border-left: 0; border-bottom: 3px solid var(--border); padding: .4rem 0; white-space: nowrap; }
+  .cv-nav a[aria-current] { border-bottom-color: var(--accent); }
+  .cv-links { margin-top: 0; }
+  .rl { display: none; }
+  .row { display: block; }
+}
+
+/* ---------- print ---------- */
 @media print {
-  :root { --axis: rgba(0,0,0,.35); }
-  .tl-card {
-    box-shadow: none;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-  .tl-item { break-inside: avoid; }
-  .tl-item:hover .tl-card { transform: none; box-shadow: none; }
-  header.header, footer.footer, .top-link { display: none !important; }
+  .cv { display: block; margin-top: 0; }
+  .cv-side { position: static; margin-bottom: 1.5rem; }
+  .cv-nav, .rl { display: none; }
+  .row { display: block; }
+  .card, .proj { break-inside: avoid; box-shadow: none; }
+  .in, .sec { animation: none; }
 }

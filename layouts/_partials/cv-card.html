@@ -1,0 +1,19 @@
+{{- /* One timeline row: year on the rail, card beside it. Takes dict "e" (entry). */ -}}
+{{- $e := .e }}
+{{- $ss := split $e.start "-" }}
+{{- $endLabel := "present" }}
+{{- if ne (lower (string $e.end)) "present" }}{{ $endLabel = index (split $e.end "-") 0 }}{{ end }}
+<div class="row">
+  <div class="rl" aria-hidden="true"><span class="yr">{{ index $ss 0 }}</span><i class="rail"></i></div>
+  <article class="card lift a{{ $e.accent | default 1 }}">
+    <div class="card-head">
+      <h3>{{ $e.title }}</h3>
+      <span class="dates">
+        <time datetime="{{ $e.start }}">{{ index $ss 0 }}</time> to
+        {{- if eq $endLabel "present" }} present{{ else }} <time datetime="{{ $e.end }}">{{ $endLabel }}</time>{{ end }}
+      </span>
+    </div>
+    {{- with $e.org }}<p class="org">{{ . }}</p>{{ end }}
+    {{- with $e.bullets }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+  </article>
+</div>

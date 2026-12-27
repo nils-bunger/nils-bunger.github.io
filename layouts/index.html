@@ -1,98 +1,107 @@
 {{- define "main" }}
 {{- $cv := hugo.Data.cv }}
-{{- $px := $cv.pxPerYear | default 150 | float }}
-{{- $minH := $cv.minHeight | default 90 | float }}
-
-{{/* ---- helper: turn "YYYY-MM" / "present" into a decimal year ---- */}}
-{{- $now := float (add (float now.Year) (div (sub (float now.Month) 1.0) 12.0)) }}
 {{- $reMonth := `^[0-9]{4}-(0[1-9]|1[0-2])$` }}
 
-{{- $decs := slice }}
+{{/* Validate dates at build time, so a typo fails the build instead of
+     producing a wrong page. */}}
 {{- range $cv.entries }}
-  {{/* Validate before doing arithmetic — a typo here used to produce a silently
-       mangled layout (negative heights, cards stacked on top of each other)
-       instead of a failed build. */}}
   {{- if not (findRE $reMonth (string .start)) }}
-    {{- errorf "data/cv.yaml: entry %q has start: %q — expected YYYY-MM" .title .start }}
+    {{- errorf "data/cv.yaml: entry %q has start: %q, expected YYYY-MM" .title .start }}
   {{- end }}
   {{- if and (ne (lower (string .end)) "present") (not (findRE $reMonth (string .end))) }}
-    {{- errorf "data/cv.yaml: entry %q has end: %q — expected YYYY-MM or \"present\"" .title .end }}
+    {{- errorf "data/cv.yaml: entry %q has end: %q, expected YYYY-MM or \"present\"" .title .end }}
   {{- end }}
-
-  {{- $p := split .start "-" }}
-  {{- $sd := add (float (index $p 0)) (div (sub (float (index $p 1)) 1.0) 12.0) }}
-  {{- $ed := $now }}
-  {{- if ne (lower (string .end)) "present" }}
-    {{- $q := split .end "-" }}
-    {{- $ed = add (float (index $q 0)) (div (sub (float (index $q 1)) 1.0) 12.0) }}
-  {{- end }}
-  {{- if lt $ed $sd }}
+  {{- if and (ne (lower (string .end)) "present") (lt (string .end) (string .start)) }}
     {{- errorf "data/cv.yaml: entry %q ends (%v) before it starts (%v)" .title .end .start }}
   {{- end }}
-  {{- $decs = $decs | append (dict "e" . "s" $sd "x" $ed) }}
 {{- end }}
 
-{{/* ---- overall range, snapped to whole years ---- */}}
-{{- $minY := 9999.0 }}{{- $maxY := 0.0 }}
-{{- range $decs }}
-  {{- if lt .s $minY }}{{ $minY = .s }}{{ end }}
-  {{- if gt .x $maxY }}{{ $maxY = .x }}{{ end }}
-{{- end }}
-{{- $lo := math.Floor $minY }}
-{{- $hi := $maxY }}
-{{- $totalH := add (mul (sub $hi $lo) $px) 28.0 }}
+<div class="cv">
 
-<article class="cv">
-
-  <header class="cv-head">
-    <h1>{{ site.Title }}</h1>
-    <p class="cv-tagline">{{ site.Params.tagline }}</p>
-    {{- with site.Params.cvIntro }}<p class="cv-intro">{{ . | markdownify }}</p>{{ end }}
-  </header>
-
-  <section class="tl" style="min-height:{{ printf "%.0f" $totalH }}px" aria-label="Career timeline">
-
-    {{/* axis + year ticks */}}
-    <div class="tl-axis" aria-hidden="true"></div>
-    {{- $topYear := int (math.Floor $hi) }}
-    {{- $years := int (sub $topYear $lo) }}
-    {{- range $i := seq 0 $years }}
-      {{- $yr := int (sub $topYear $i) }}
-      {{- $top := mul (sub $hi (float $yr)) $px }}
-      <div class="tl-year" style="top:{{ printf "%.1f" $top }}px" aria-hidden="true"><span>{{ $yr }}</span></div>
-    {{- end }}
-
-    {{/* entry cards */}}
-    {{- range $decs }}
-      {{- $e := .e }}
-      {{- $top := mul (sub $hi .x) $px }}
-      {{- $h := mul (sub .x .s) $px }}
-      {{- if lt $h $minH }}{{ $h = $minH }}{{ end }}
-      <div class="tl-item tl-{{ $e.side | default "left" }} a{{ $e.accent | default 1 }}"
-           style="top:{{ printf "%.1f" $top }}px;height:{{ printf "%.1f" $h }}px">
-        <div class="tl-card">
-          <h2 class="tl-title">{{ $e.title }}</h2>
-          {{- with $e.org }}<p class="tl-org">{{ . }}</p>{{ end }}
-          <p class="tl-dates">
-            {{- $ss := split $e.start "-" -}}
-            <time datetime="{{ $e.start }}">{{ index $ss 1 }}/{{ index $ss 0 }}</time> &ndash;
-            {{- if eq (lower (string $e.end)) "present" }} present
-            {{- else }}{{ $es := split $e.end "-" }} <time datetime="{{ $e.end }}">{{ index $es 1 }}/{{ index $es 0 }}</time>{{ end }}
-          </p>
-          {{- with $e.summary }}<p class="tl-summary">{{ . }}</p>{{ end }}
-        </div>
-      </div>
-    {{- end }}
-  </section>
-
-  {{/* plain-text fallback, also what print/screen-readers get */}}
-  <section class="cv-links">
+  <aside class="cv-side">
+    <h1 class="in">{{ site.Title }}</h1>
+    <p class="cv-role in" style="--d:60ms">{{ site.Params.tagline }}</p>
+    <nav class="cv-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        {{- with $cv.projects }}<li><a href="#projects">Projects</a></li>{{ end }}
+        {{- if or $cv.skills $cv.certifications }}<li><a href="#skills">Skills</a></li>{{ end }}
+        <li><a href="#education">Education</a></li>
+      </ul>
+    </nav>
     {{- with site.Params.socialIcons }}
-    <ul>
+    <ul class="cv-links">
       {{- range . }}<li><a href="{{ .url }}" rel="me">{{ .name }}</a></li>{{ end }}
     </ul>
     {{- end }}
-  </section>
+  </aside>
 
-</article>
+  <main class="cv-main">
+
+    <section id="about" class="sec" style="--d:100ms">
+      <h2>About</h2>
+      <p class="cv-pitch">{{ $cv.about }}</p>
+    </section>
+
+    <section id="experience" class="sec" style="--d:180ms">
+      <h2>Experience</h2>
+      <div class="rows">
+      {{- range $cv.entries }}{{ if ne (.side | default "left") "right" }}
+        {{- partial "cv-card.html" (dict "e" .) }}
+      {{- end }}{{ end }}
+      </div>
+    </section>
+
+    {{- with $cv.projects }}
+    <section id="projects" class="sec">
+      <h2>Projects</h2>
+      <div class="projects">
+        {{- range . }}
+        {{- if .url }}<a class="proj lift" href="{{ .url }}">{{ else }}<div class="proj">{{ end }}
+          <strong>{{ .title }}</strong>
+          <span>{{ .summary }}</span>
+        {{- if .url }}</a>{{ else }}</div>{{ end }}
+        {{- end }}
+      </div>
+    </section>
+    {{- end }}
+
+    {{- if or $cv.skills $cv.certifications }}
+    <section id="skills" class="sec">
+      <h2>Skills and certifications</h2>
+      {{- with $cv.skills }}<ul class="tags">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+      {{- with $cv.certifications }}<ul class="tags certs">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    </section>
+    {{- end }}
+
+    <section id="education" class="sec">
+      <h2>Education</h2>
+      <div class="rows">
+      {{- range $cv.entries }}{{ if eq (.side | default "left") "right" }}
+        {{- partial "cv-card.html" (dict "e" .) }}
+      {{- end }}{{ end }}
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* Marks the section being read in the side nav. Optional: without JS the nav
+   still works as plain anchor links. */
+(function () {
+  var links = {};
+  document.querySelectorAll('.cv-nav a').forEach(function (a) { links[a.hash.slice(1)] = a; });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+      if (links[e.target.id]) links[e.target.id].setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  Object.keys(links).forEach(function (k) { var s = document.getElementById(k); if (s) io.observe(s); });
+})();
+</script>
 {{- end }}

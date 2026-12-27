@@ -1,44 +1,71 @@
 # ---------------------------------------------------------------------------
-# CV timeline data — this is the ONLY file you edit to change the timeline.
+# CV content: this is the ONLY file you edit to change what the page says.
+# Everything below is PLACEHOLDER until the real CV goes in.
 #
-# Dates are "YYYY-MM". Use end: present for your current role.
-# side: left | right   (work on the left, education on the right, like the ref)
-# accent: 1..5         (teal shades defined in custom.css)
+# entries: work and education, newest first.
+#   side: left  = work (shown under Experience)
+#         right = education (shown under Education)
+#   start / end: "YYYY-MM"; end can be "present".
+#   accent: 1..5, teal shade of the card edge (1 darkest).
+#   bullets: 2-3 short lines: what you built, with what, what it changed.
 # ---------------------------------------------------------------------------
 
-pxPerYear: 150      # vertical scale: how tall one year is
-minHeight: 90       # px floor so short stints stay readable — roughly what a
-                    # title + employer + dates needs at the default font size
+about: "[Two sentences: what you do, for whom, and one concrete result.]"
 
 entries:
-  - title: "Software Test Engineer"
-    org: "Company D"
+  - title: "[Current role]"
+    org: "[Employer]"
     start: "2024-01"
     end: "present"
     side: left
     accent: 1
-    summary: "Test automation and release verification."
+    bullets:
+      - "[What you built, with which tools]"
+      - "[What it changed, with a number if possible]"
 
-  - title: "RPA & Automation Engineer"
-    org: "Company C"
+  - title: "[Previous role]"
+    org: "[Employer]"
     start: "2021-11"
     end: "2023-12"
     side: left
     accent: 2
-    summary: "Built and maintained process-automation workflows."
+    bullets:
+      - "[Bullet]"
+      - "[Bullet]"
 
-  - title: "Support Technician"
-    org: "Company B"
+  - title: "[Earlier role]"
+    org: "[Employer]"
     start: "2021-01"
     end: "2021-10"
     side: left
     accent: 3
-    summary: ""
+    bullets: []
 
-  - title: "Software Engineering"
-    org: "University A"
+  - title: "[Degree]"
+    org: "[Institution]"
     start: "2015-09"
     end: "2019-07"
     side: right
     accent: 4
-    summary: "BSc."
+    bullets: []
+
+projects:
+  - title: "[Project one]"
+    summary: "[One line on what it is and what it shows]"
+    url: ""
+  - title: "[Project two]"
+    summary: "[One line]"
+    url: ""
+  - title: "[Project three]"
+    summary: "[One line]"
+    url: ""
+
+skills:
+  - "[Skill]"
+  - "[Skill]"
+  - "[Skill]"
+  - "[Skill]"
+
+certifications:
+  - "[Certificate or badge]"
+  - "[Certificate or badge]"

@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# nils-homepage — single-page CV. Edit data/cv.yaml to change the timeline.
+# nils-homepage: single-page CV. Edit data/cv.yaml to change the content.
 # ---------------------------------------------------------------------------
 
 baseURL = "https://noodle-.github.io/nils-homepage/"
@@ -37,7 +37,7 @@ disableKinds = ["taxonomy", "term", "RSS"]
   tagline = "Software test & automation engineer"
   cvIntro = ""
 
-  hideFooter = false
+  hideFooter = true
 
   [params.assets]
     disableFingerprinting = false
