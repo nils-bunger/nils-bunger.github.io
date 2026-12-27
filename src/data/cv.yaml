@@ -1,5 +1,6 @@
 # ---------------------------------------------------------------------------
 # CV content: this is the ONLY file you edit to change what the page says.
+# (Name, role, description and links are at the top of the file.)
 # Everything below is PLACEHOLDER until the real CV goes in.
 #
 # entries: work and education, newest first.
@@ -9,6 +10,14 @@
 #   accent: 1..5, teal shade of the card edge (1 darkest).
 #   bullets: 2-3 short lines: what you built, with what, what it changed.
 # ---------------------------------------------------------------------------
+
+name: "Nils"
+role: "Software test & automation engineer"
+description: "CV of Nils, software test & automation engineer."
+links:
+  - { name: "GitHub", url: "https://github.com/noodle-" }
+  - { name: "LinkedIn", url: "https://www.linkedin.com/in/nils-b%C3%BCnger/" }
+# No email on purpose: a mailto on a public page gets harvested.
 
 about: "[Two sentences: what you do, for whom, and one concrete result.]"
 

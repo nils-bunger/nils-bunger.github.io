@@ -1,11 +1,12 @@
-# Hugo build output
-/public/
-/resources/_gen/
-.hugo_build.lock
 
 # OS / editor cruft
 .DS_Store
 Thumbs.db
 
-# Local tooling — launch.json holds an absolute path to this machine's hugo.exe
-.claude/
+# Local tooling: settings and launch config hold machine-specific paths.
+# The shared skills under .claude/skills are tracked on purpose.
+.claude/*
+!.claude/skills/
+node_modules/
+dist/
+.astro/

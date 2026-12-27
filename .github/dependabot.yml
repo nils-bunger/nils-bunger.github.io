@@ -6,9 +6,7 @@ updates:
     schedule:
       interval: "monthly"
 
-  # themes/PaperMod is a submodule pinned to a commit on master. Without this
-  # it never moves, and the deprecation shims in layouts/ never get retired.
-  - package-ecosystem: "gitsubmodule"
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "monthly"

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Regenerates every raster asset in static/ — favicons and the social card.
+    Regenerates every raster asset in public/ — favicons and the social card.
 
 .DESCRIPTION
     LOCAL DEV TOOL. CI never runs this; the outputs are committed and the
@@ -16,7 +16,7 @@
     Windows only — uses System.Drawing and the Segoe UI font.
 #>
 param(
-    [string]$OutDir  = (Join-Path $PSScriptRoot '..\static'),
+    [string]$OutDir  = (Join-Path $PSScriptRoot '..\public'),
     [string]$Title   = 'Nils',
     [string]$Tagline = 'Software test & automation engineer',
     [string]$Url     = 'noodle-.github.io/nils-homepage'

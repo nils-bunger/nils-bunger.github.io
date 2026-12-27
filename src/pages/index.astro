@@ -1,0 +1,136 @@
+---
+import fs from 'node:fs';
+import { load } from 'js-yaml';
+import Row from '../components/Row.astro';
+import '../styles.css';
+
+const cv: any = load(fs.readFileSync('src/data/cv.yaml', 'utf8'));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const site = Astro.site!.origin + base + '/';
+
+// Validate dates at build time so a typo fails the build instead of the page.
+const re = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
+for (const e of cv.entries) {
+  const end = String(e.end);
+  if (!re.test(String(e.start))) throw new Error(`cv.yaml: entry "${e.title}" has start "${e.start}", expected YYYY-MM`);
+  if (end.toLowerCase() !== 'present' && !re.test(end)) throw new Error(`cv.yaml: entry "${e.title}" has end "${e.end}", expected YYYY-MM or "present"`);
+  if (end.toLowerCase() !== 'present' && end < String(e.start)) throw new Error(`cv.yaml: entry "${e.title}" ends before it starts`);
+}
+const work = cv.entries.filter((e: any) => (e.side ?? 'left') !== 'right');
+const edu = cv.entries.filter((e: any) => e.side === 'right');
+const current = cv.entries.find((e: any) => String(e.end).toLowerCase() === 'present' && (e.side ?? 'left') !== 'right');
+
+const person: Record<string, unknown> = {
+  '@context': 'https://schema.org', '@type': 'Person',
+  name: cv.name, url: site, description: cv.description, jobTitle: current?.title ?? cv.role,
+  sameAs: cv.links.map((l: any) => l.url),
+  image: site + 'apple-touch-icon.png',
+};
+if (current?.org) person.worksFor = { '@type': 'Organization', name: current.org };
+const alumni = edu.filter((e: any) => e.org).map((e: any) => ({ '@type': 'EducationalOrganization', name: e.org }));
+if (alumni.length) person.alumniOf = alumni;
+
+const title = `${cv.name} | ${cv.role}`;
+const asset = (p: string) => base + '/' + p;
+const hasNav = { projects: cv.projects?.length, skills: cv.skills?.length || cv.certifications?.length };
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={cv.description} />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="canonical" href={site} />
+  <link rel="icon" href={asset('favicon.ico')} sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32x32.png')} />
+  <link rel="icon" type="image/png" sizes="16x16" href={asset('favicon-16x16.png')} />
+  <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+  <link rel="mask-icon" href={asset('safari-pinned-tab.svg')} color="#0d9488" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={cv.description} />
+  <meta property="og:url" content={site} />
+  <meta property="og:image" content={site + 'og-card.png'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" set:html={JSON.stringify(person)} />
+</head>
+<body>
+<div class="main">
+<div class="cv">
+
+  <aside class="cv-side">
+    <h1 class="in">{cv.name}</h1>
+    <p class="cv-role in" style="--d:60ms">{cv.role}</p>
+    <nav class="cv-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        {hasNav.projects && <li><a href="#projects">Projects</a></li>}
+        {hasNav.skills && <li><a href="#skills">Skills</a></li>}
+        <li><a href="#education">Education</a></li>
+      </ul>
+    </nav>
+    <ul class="cv-links">
+      {cv.links.map((l: any) => <li><a href={l.url} rel="me">{l.name}</a></li>)}
+    </ul>
+  </aside>
+
+  <main class="cv-main">
+    <section id="about" class="sec" style="--d:100ms">
+      <h2>About</h2>
+      <p class="cv-pitch">{cv.about}</p>
+    </section>
+
+    <section id="experience" class="sec" style="--d:180ms">
+      <h2>Experience</h2>
+      <div class="rows">{work.map((e: any) => <Row e={e} />)}</div>
+    </section>
+
+    {hasNav.projects && (
+      <section id="projects" class="sec">
+        <h2>Projects</h2>
+        <div class="projects">
+          {cv.projects.map((p: any) => p.url
+            ? <a class="proj lift" href={p.url}><strong>{p.title}</strong><span>{p.summary}</span></a>
+            : <div class="proj"><strong>{p.title}</strong><span>{p.summary}</span></div>)}
+        </div>
+      </section>
+    )}
+
+    {hasNav.skills && (
+      <section id="skills" class="sec">
+        <h2>Skills and certifications</h2>
+        {cv.skills?.length > 0 && <ul class="tags">{cv.skills.map((s: string) => <li>{s}</li>)}</ul>}
+        {cv.certifications?.length > 0 && <ul class="tags certs">{cv.certifications.map((s: string) => <li>{s}</li>)}</ul>}
+      </section>
+    )}
+
+    <section id="education" class="sec">
+      <h2>Education</h2>
+      <div class="rows">{edu.map((e: any) => <Row e={e} />)}</div>
+    </section>
+  </main>
+</div>
+</div>
+
+<script is:inline>
+  // Marks the section being read in the side nav. Optional: without JS the
+  // nav still works as plain anchor links.
+  (function () {
+    var links = {};
+    document.querySelectorAll('.cv-nav a').forEach(function (a) { links[a.hash.slice(1)] = a; });
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+        if (links[e.target.id]) links[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    Object.keys(links).forEach(function (k) { var s = document.getElementById(k); if (s) io.observe(s); });
+  })();
+</script>
+</body>
+</html>
