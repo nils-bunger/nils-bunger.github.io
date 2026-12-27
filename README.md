@@ -24,6 +24,17 @@ Dates in `cv.yaml` are `YYYY-MM` (or `present`). A malformed or reversed date fa
 
 There is deliberately no email address on the page. LinkedIn and GitHub are the contact routes.
 
+## Not indexed, not scraped
+
+The page carries `<meta name="robots" content="noindex, nofollow, noarchive, noimageindex, noai, noimageai">`.
+Well-behaved search engines and AI crawlers honour it; badly behaved ones don't, so
+it is a request, not a lock.
+
+`robots.txt` is only read at the **root of a domain**, so a file under
+`/nils-homepage/` is ignored by crawlers. Blocking AI crawlers there needs a
+`noodle-.github.io` repo or a custom domain serving a root `robots.txt`.
+Do not block ordinary search engines in it: they must fetch the page to see `noindex`.
+
 ## Develop
 
 ```powershell

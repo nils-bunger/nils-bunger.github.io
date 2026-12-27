@@ -41,6 +41,10 @@ const hasNav = { projects: cv.projects?.length, skills: cv.skills?.length || cv.
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={cv.description} />
+  <!-- Ask search engines and AI services not to index, archive or train on this page.
+       Search engines must be allowed to fetch the page to see this, so do not
+       block them in robots.txt; block AI crawlers there instead (see README). -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, noai, noimageai" />
   <meta name="theme-color" content="#0d9488" />
   <link rel="canonical" href={site} />
   <link rel="icon" href={asset('favicon.ico')} sizes="any" />
