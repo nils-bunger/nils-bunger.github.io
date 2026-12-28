@@ -1,7 +1,5 @@
-# Only read when it sits at the root of a domain, so it has no effect under
-# <user>.github.io/nils-homepage/. It starts working once the site has its own
-# address. Search engines are left out on purpose: they have to fetch the page
-# to see its noindex tag.
+# AI crawlers are asked to stay out. Search engines are left out of the list on
+# purpose: they have to fetch the page to see its noindex tag.
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot

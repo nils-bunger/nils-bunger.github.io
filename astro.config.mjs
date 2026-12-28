@@ -1,7 +1,5 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://noodle-.github.io',
-  base: '/nils-homepage',
-  trailingSlash: 'always',
+  site: 'https://nils-bunger.github.io',
 });
