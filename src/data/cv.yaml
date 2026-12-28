@@ -10,7 +10,8 @@
 #   label   optional: the month its label sits at, when two would collide
 #   kind    work (default), side (a thin line next to the rest) or education
 #   parts   optional: smaller periods inside this one, drawn on its bar
-#           (kind internship or exchange)
+#           (kind internship or exchange). Newest first; short has to appear in
+#           one of the points, which is where a click on it goes
 # A section with no entries disappears from the page.
 # ---------------------------------------------------------------------------
 

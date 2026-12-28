@@ -26,7 +26,7 @@ ul { list-style: none; }
 h1, h2, h3 { color: var(--ink); line-height: 1.2; text-wrap: balance; }
 a { color: var(--teal); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 2px; }
-.period:focus { outline: none; }
+.period:focus, .period li:focus { outline: none; }
 
 /* ---------- layout ---------- */
 .page {
@@ -66,6 +66,8 @@ h3 { font-size: 1.1875rem; font-weight: 650; letter-spacing: -.01em; }
 .period.on .dates { color: var(--marker); }
 .org { color: var(--muted); }
 .period ul { margin-top: .75rem; display: grid; gap: .5rem; max-width: 36rem; }
+.period li { transition: color 200ms ease; }
+.period li.on { color: var(--marker); }
 
 .project { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; color: inherit; text-decoration: none; }
 .project p { max-width: 36rem; }
@@ -100,27 +102,29 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 .bar {
   position: absolute; top: calc(var(--at) * 100%); height: calc(var(--len) * 100%);
   left: calc(var(--axis) + 1.1rem + var(--lane, 0rem)); width: .5rem;
-  display: flex; padding-bottom: 1px; color: var(--ink); text-decoration: none;
+  display: flex; padding-bottom: 1px;
 }
+.bar a { color: var(--ink); text-decoration: none; }
+.whole { display: flex; width: 100%; }
 /* One column. An internship sits inside the study it belonged to, and a side
    gig is a thin line next to whatever else was going on. */
 [data-kind] { --c: var(--teal); --soft: var(--teal-soft); }
 [data-kind="education"] { --c: var(--blue); --soft: var(--blue-soft); }
 [data-kind="internship"] { --c: var(--gold); --soft: var(--gold-soft); }
 [data-kind="exchange"] { --c: var(--plum); --soft: var(--plum-soft); }
-.bar em {
+.part {
   position: absolute; left: 0; width: .5rem; top: calc(var(--from) * 100%); height: calc(var(--size) * 100%);
-  border-radius: 2px; background: var(--c); box-shadow: 0 0 0 1.5px var(--paper); font-style: normal; transition: background-color 250ms ease;
+  border-radius: 2px; background: var(--c); box-shadow: 0 0 0 1.5px var(--paper); transition: background-color 250ms ease;
 }
-.reading .bar:not(.on) em { background: var(--soft); }
-.bar em span { top: 50%; }
+.bar .part span { top: 50%; }
 .bar[data-kind="side"] { --lane: .7rem; }
-.bar[data-kind="side"] > i { width: 3px; }
-.bar[data-kind="side"] > span { left: .65rem; }
+.bar[data-kind="side"] i { width: 3px; }
+.bar[data-kind="side"] span { left: .65rem; }
 .bar i { flex: none; width: .5rem; border-radius: 2px; background: var(--c); transition: background-color 250ms ease; }
 .bar span { position: absolute; left: 1.35rem; top: var(--label, 50%); white-space: nowrap; translate: 0 -50%; line-height: 1.2; color: var(--muted); transition: color 250ms ease; }
-.reading .bar:not(.on) i { background: var(--soft); }
+.reading .bar:not(.on) :is(i, .part), .bar:has(.part.on) :is(i, .part:not(.on)) { background: var(--soft); }
 .bar.on span { color: var(--ink); }
+.bar:has(.part.on) a:not(.on) span { color: var(--muted); }
 
 .head { position: absolute; top: 0; left: 0; right: 0; height: 0; pointer-events: none; transition: opacity 250ms ease; }
 .head.done { opacity: 0; }
@@ -147,7 +151,7 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 .pitch span { display: inline-block; animation: word 700ms var(--out) calc(var(--i) * 550ms) backwards; }
 .tick { transform-origin: left; animation: tick 400ms var(--out) calc(200ms + var(--at) * 700ms) backwards; }
 .bar i { transform-origin: top; animation: grow 600ms var(--out) calc(250ms + var(--at) * 700ms) backwards; }
-.bar span, .bar em { animation: fade 400ms ease calc(450ms + var(--at) * 700ms) backwards; }
+.bar span, .part { animation: fade 400ms ease calc(450ms + var(--at) * 700ms) backwards; }
 .head output, .head::before { animation: fade 300ms ease 1000ms backwards; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -159,12 +163,12 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 }
 @media (prefers-reduced-motion: reduce) {
   .pitch span { animation: fade 400ms ease; }
-  .tick, .bar i, .bar span, .bar em, .head output, .head::before { animation: none; }
+  .tick, .bar i, .bar span, .part, .head output, .head::before { animation: none; }
   .button:active, .project:hover svg { transform: none !important; }
 }
 @media (hover: hover) and (pointer: fine) {
   .who nav a:hover { text-decoration-color: currentColor; }
-  .bar:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+  .bar a:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
   .button:hover { background: #0a5953; }
   a.project:hover h3 { color: var(--teal); }
   a.project:hover svg { transform: translateX(4px); }
@@ -190,11 +194,12 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
   .bar { top: -.75rem; height: 1.5rem; left: auto; right: calc(var(--at) * 100%); width: calc(var(--len) * 100%); padding: 0 0 0 2px; align-items: center; }
   .bar i { width: 100%; height: .5rem; }
   .bar { align-items: flex-end; padding-bottom: .1rem; }
-  .bar em { top: auto; bottom: .1rem; height: .5rem; left: auto; right: calc(var(--from) * 100%); width: calc(var(--size) * 100%); }
+  .part { top: auto; bottom: .1rem; height: .5rem; left: auto; right: calc(var(--from) * 100%); width: calc(var(--size) * 100%); }
   .bar[data-kind="side"] { top: .75rem; height: 1.35rem; align-items: flex-start; }
-  .bar[data-kind="side"] > i { width: 100%; height: 3px; margin-top: .1rem; }
-  /* Short jobs are a few pixels wide here, so their links reach past the bar. */
-  .bar::after { content: ''; position: absolute; inset: 0 -.4rem; }
+  .bar[data-kind="side"] i { width: 100%; height: 3px; margin-top: .1rem; }
+  /* Short jobs are a few pixels wide here. The script picks the nearest one;
+     without it their links still reach past the bar. */
+  .whole::after { content: ''; position: absolute; inset: 0 -.4rem; }
   .bar span { display: none; }
   .bar i { animation-name: fade; }
   .head { left: auto; right: 0; width: 0; height: 1.25rem; }

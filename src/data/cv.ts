@@ -8,8 +8,15 @@ export interface Period {
   kind: 'work' | 'side' | 'education';
   a: number; b: number;          // where the bar ends and starts, 0 (now) to 1 (oldest)
   mid: number;                   // where its label goes
-  parts: { short: string; kind: string; from: number; size: number }[]; // on the bar, 0 to 1
+  parts: Part[];
   exact: boolean;                // false when only years are known
+}
+
+// A smaller period inside another one. It belongs to the point that names it.
+export interface Part {
+  id: string; short: string; kind: string; dates: string; point: number;
+  from: number; size: number;    // on the bar it sits in, 0 to 1
+  a: number; b: number;          // on the whole timeline
 }
 
 const cv = load(fs.readFileSync('src/data/cv.yaml', 'utf8'), { schema: JSON_SCHEMA }) as any;
@@ -39,10 +46,15 @@ function read(list: any[] | undefined, prefix: string): Period[] {
     if (to <= from) throw new Error(`cv.yaml: "${e.title}" ends before it starts`);
     return {
       ...e, id: `${prefix}-${i + 1}`,
-      parts: (e.parts ?? []).map((q: any) => {
+      parts: (e.parts ?? []).map((q: any, n: number) => {
         const a = month(q.start, false), b = month(q.end, true);
         if (a < from || b > to) throw new Error(`cv.yaml: "${q.short}" falls outside "${e.title}"`);
-        return { ...q, from: (to - b) / (to - from), size: (b - a) / (to - from) };
+        const point = (e.points ?? []).findIndex((t: string) => t.includes(q.short));
+        if (point < 0) throw new Error(`cv.yaml: no point of "${e.title}" mentions "${q.short}"`);
+        return {
+          ...q, id: `${prefix}-${i + 1}-${n + 1}`, dates: `${say(q.start)} to ${say(q.end)}`, point,
+          from: (to - b) / (to - from), size: (b - a) / (to - from), a: at(b), b: at(a),
+        };
       }),
       points: e.points ?? [], short: e.short ?? e.org, kind: e.kind ?? 'work',
       a: at(to), b: at(from), mid: at(e.label ? month(e.label, false) : (from + to) / 2),
