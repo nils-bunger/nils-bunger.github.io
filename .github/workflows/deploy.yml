@@ -10,11 +10,12 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+  # "Now" on the timeline is the month of the last build.
+  schedule:
+    - cron: "17 4 1 * *"
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages-${{ github.ref }}"
@@ -39,6 +40,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check that the page still asks not to be indexed
+        run: |
+          grep -q '<meta name="robots" content="noindex' dist/index.html
+          grep -q 'User-agent: GPTBot' dist/robots.txt
+
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
@@ -52,6 +58,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

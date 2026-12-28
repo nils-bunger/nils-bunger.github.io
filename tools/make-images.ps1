@@ -9,7 +9,7 @@
 
         pwsh tools\make-images.ps1
 
-    Outputs: favicon.ico (16+32), favicon-16x16.png, favicon-32x32.png,
+    Outputs: favicon.ico (16+32), favicon-32x32.png,
     apple-touch-icon.png (180).
 
     Windows only — uses System.Drawing and the Segoe UI font.
@@ -80,7 +80,6 @@ $b16  = New-Mark -Size 16
 $b32  = New-Mark -Size 32
 $b180 = New-Mark -Size 180 -Rounded $false
 
-$b16.Save((Join-Path $OutDir 'favicon-16x16.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $b32.Save((Join-Path $OutDir 'favicon-32x32.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $b180.Save((Join-Path $OutDir 'apple-touch-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 
