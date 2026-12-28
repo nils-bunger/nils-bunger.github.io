@@ -13,8 +13,8 @@ along it from today back to the oldest entry, and the bar of the entry you are
 reading stays lit. Clicking a bar jumps to that entry. On a narrow screen the
 timeline becomes a strip that stays at the top.
 
-- The timeline is a calendar, to scale. Colours tell work, internships and
-  education apart; a side job is a thin line next to the rest.
+- The timeline is a calendar, to scale. Colours tell work, internships,
+  education and the exchange apart; a side job is a thin line next to the rest.
 - Dates are months. Where only the year is known, the page shows the year and
   the bar starts or ends in the middle of it.
 - A section with no entries in `cv.yaml` disappears, including its link.

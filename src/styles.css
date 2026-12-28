@@ -9,6 +9,7 @@
   --teal-soft: #a9cbc5;
   --blue: #4461a8;  --blue-soft: #bcc7e0;   /* education */
   --gold: #c28a14;  --gold-soft: #e5cf9f;   /* internships */
+  --plum: #a8437f;  --plum-soft: #dfb8d0;   /* exchange abroad */
   --marker: #b93a0b;      /* only ever the reading position */
 
   --out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -45,8 +46,8 @@ main { padding: 3rem 0 5rem; min-width: 0; }
 .who nav { display: flex; flex-wrap: wrap; gap: 0 .9rem; margin-top: .7rem; font-size: .9rem; }
 .who nav a { padding: .3rem 0; color: var(--ink); text-decoration-color: var(--line); }
 
-.key { display: flex; gap: .9rem; margin-top: .6rem; font-size: .8125rem; color: var(--muted); }
-.key li { display: flex; align-items: center; gap: .4rem; }
+.key { display: flex; flex-wrap: wrap; gap: .2rem .6rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); }
+.key li { display: flex; align-items: center; gap: .3rem; }
 .key li::before { content: ''; width: .5rem; height: .5rem; border-radius: 2px; background: var(--c); }
 
 .pitch {
@@ -106,6 +107,7 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 [data-kind] { --c: var(--teal); --soft: var(--teal-soft); }
 [data-kind="education"] { --c: var(--blue); --soft: var(--blue-soft); }
 [data-kind="internship"] { --c: var(--gold); --soft: var(--gold-soft); }
+[data-kind="exchange"] { --c: var(--plum); --soft: var(--plum-soft); }
 .bar em {
   position: absolute; left: 0; width: .5rem; top: calc(var(--from) * 100%); height: calc(var(--size) * 100%);
   border-radius: 2px; background: var(--c); box-shadow: 0 0 0 1.5px var(--paper); font-style: normal; transition: background-color 250ms ease;
