@@ -17,6 +17,7 @@ export interface Part {
   id: string; short: string; kind: string; dates: string; point: number;
   from: number; size: number;    // on the bar it sits in, 0 to 1
   a: number; b: number;          // on the whole timeline
+  mid: number;                   // where its label goes
 }
 
 const cv = load(fs.readFileSync('src/data/cv.yaml', 'utf8'), { schema: JSON_SCHEMA }) as any;
@@ -54,6 +55,7 @@ function read(list: any[] | undefined, prefix: string): Period[] {
         return {
           ...q, id: `${prefix}-${i + 1}-${n + 1}`, dates: `${say(q.start)} to ${say(q.end)}`, point,
           from: (to - b) / (to - from), size: (b - a) / (to - from), a: at(b), b: at(a),
+          mid: at(q.label ? month(q.label, false) : (a + b) / 2),
         };
       }),
       points: e.points ?? [], short: e.short ?? e.org, kind: e.kind ?? 'work',

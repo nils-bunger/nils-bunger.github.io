@@ -14,7 +14,8 @@ reading stays lit. Clicking a bar jumps to that entry, and clicking an internshi
 or the exchange to its own line. On a narrow screen the timeline becomes a strip
 that stays at the top, where a tap goes to whatever is closest.
 
-- The timeline is a calendar, to scale. Colours tell work, internships,
+- The timeline is a calendar, to scale. A study wraps around its internships and
+  exchange. Colours tell work, internships,
   education and the exchange apart; a side job is a thin line next to the rest.
 - Dates are months. Where only the year is known, the page shows the year and
   the bar starts or ends in the middle of it.

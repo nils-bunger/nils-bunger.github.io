@@ -12,6 +12,8 @@ const title = `${cv.name}, ${cv.role}`;
 const ticks: { at: number; year: number }[] = [];
 for (let y = Math.ceil(oldest / 12); y * 12 < now; y++) ticks.push({ at: at(y * 12), year: y });
 
+const label = (p: { a: number; b: number; mid: number }) => `${(((p.mid - p.a) / (p.b - p.a)) * 100).toFixed(1)}%`;
+
 // Icons: a briefcase, a map pin and a speech bubble.
 const facts = [
   [cv.role, 'M3 7h14v9.5H3zM7 7V4h6v3M3 11.5h14'],
@@ -71,12 +73,12 @@ const sections = [
           <span class:list={['tick', { year: t.year % 2 === 0, minor: t.year % 4 !== 2 }]} style={`--at:${t.at.toFixed(4)}`} aria-hidden="true">{t.year % 2 === 0 && <b>{t.year}</b>}</span>
         ))}
         {periods.map((p) => (
-          <div class="bar" data-for={p.id} data-kind={p.kind}
-             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)};--label:${(((p.mid - p.a) / (p.b - p.a)) * 100).toFixed(1)}%`}>
+          <div class:list={['bar', { wraps: p.parts.length }]} data-for={p.id} data-kind={p.kind}
+             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)};--label:${label(p)}`}>
             <a class="whole" href={`#${p.id}`} aria-label={`${p.title}, ${p.org}, ${p.dates}`}><i></i><span>{p.short}</span></a>
             {p.parts.map((q) => (
               <a class="part" href={`#${q.id}`} data-for={q.id} data-kind={q.kind} aria-label={`${q.short}, ${q.kind}, ${q.dates}`}
-                 style={`--from:${q.from.toFixed(4)};--size:${q.size.toFixed(4)}`}><span>{q.short}</span></a>
+                 style={`--from:${q.from.toFixed(4)};--size:${q.size.toFixed(4)};--label:${label(q)}`}><span>{q.short}</span></a>
             ))}
           </div>
         ))}

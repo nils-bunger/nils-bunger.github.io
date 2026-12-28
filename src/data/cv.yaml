@@ -11,7 +11,8 @@
 #   kind    work (default), side (a thin line next to the rest) or education
 #   parts   optional: smaller periods inside this one, drawn on its bar
 #           (kind internship or exchange). Newest first; short has to appear in
-#           one of the points, which is where a click on it goes
+#           one of the points, which is where a click on it goes.
+#           Can have a label too
 # A section with no entries disappears from the page.
 # ---------------------------------------------------------------------------
 
@@ -79,7 +80,7 @@ work:
     short: "IT support"
     start: 2019-11
     end: 2021-10
-    label: 2020-05
+    label: 2020-07
     kind: side
     points: []
 
@@ -89,9 +90,9 @@ education:
     short: "Zuyd"
     start: 2013
     end: 2019
-    label: 2014-10
+    label: 2019-08
     parts:
-      - { short: "LARKinfolab", start: 2018-09, end: 2019-04, kind: internship }
+      - { short: "LARKinfolab", start: 2018-09, end: 2019-04, label: 2018-08, kind: internship }
       - { short: "Lapland", start: 2017-01, end: 2017-06, kind: exchange }
       - { short: "Pcdata", start: 2016-02, end: 2016-07, kind: internship }
     kind: education
