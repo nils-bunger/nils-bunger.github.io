@@ -7,6 +7,8 @@
   --line: #cfd8d4;
   --teal: #0c6f68;
   --teal-soft: #a9cbc5;
+  --blue: #4461a8;  --blue-soft: #bcc7e0;   /* education */
+  --gold: #c28a14;  --gold-soft: #e5cf9f;   /* internships */
   --marker: #b93a0b;      /* only ever the reading position */
 
   --out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -37,9 +39,15 @@ a { color: var(--teal); text-underline-offset: .2em; text-decoration-thickness: 
 main { padding: 3rem 0 5rem; min-width: 0; }
 
 .who h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
-.who p { margin-top: .25rem; line-height: 1.45; color: var(--muted); }
+.facts { margin-top: .6rem; display: grid; gap: .3rem; line-height: 1.35; font-size: .9375rem; }
+.facts li { display: flex; gap: .5rem; }
+.facts svg { flex: none; width: 1.05rem; height: 1.05rem; margin-top: .1rem; stroke-width: 1.5; }
 .who nav { display: flex; flex-wrap: wrap; gap: 0 .9rem; margin-top: .7rem; font-size: .9rem; }
 .who nav a { padding: .3rem 0; color: var(--ink); text-decoration-color: var(--line); }
+
+.key { display: flex; gap: .9rem; margin-top: .6rem; font-size: .8125rem; color: var(--muted); }
+.key li { display: flex; align-items: center; gap: .4rem; }
+.key li::before { content: ''; width: .5rem; height: .5rem; border-radius: 2px; background: var(--c); }
 
 .pitch {
   font-size: clamp(1.75rem, 1.1rem + 2.5vw, 3rem); line-height: 1.15; font-weight: 500;
@@ -52,7 +60,7 @@ h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.015em; padding-botto
 h3 { font-size: 1.1875rem; font-weight: 650; letter-spacing: -.01em; }
 
 .period, .project, .checks li { border-top: 1px solid var(--line); padding: 1.5rem 0 2.25rem; }
-.period { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.5rem; }
+.period { display: grid; grid-template-columns: 10.25rem minmax(0, 1fr); column-gap: 1.5rem; }
 .dates { font-size: .9375rem; color: var(--muted); font-variant-numeric: tabular-nums; transition: color 200ms ease; }
 .period.on .dates { color: var(--marker); }
 .org { color: var(--muted); }
@@ -79,7 +87,7 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
    --at is the distance from today (0) to the oldest entry (1). It runs down the
    side column, and across the top of a narrow screen. */
 .time { flex: 1; min-height: 0; padding: .5rem 0; font-size: .8125rem; line-height: 1; }
-.track { position: relative; height: 100%; --axis: 3.25rem; }
+.track { position: relative; height: 100%; --axis: 3.6rem; }
 .tick { position: absolute; top: calc(var(--at) * 100%); left: var(--axis); width: .4rem; height: 1px; background: #9fb0aa; }
 .tick.year { width: .8rem; }
 .tick b {
@@ -90,19 +98,33 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 
 .bar {
   position: absolute; top: calc(var(--at) * 100%); height: calc(var(--len) * 100%);
-  left: calc(var(--axis) + 1.1rem); right: 0;
-  display: flex; gap: .6rem; padding-bottom: 2px; color: var(--ink); text-decoration: none;
+  left: calc(var(--axis) + 1.1rem + var(--lane, 0rem)); width: .5rem;
+  display: flex; padding-bottom: 1px; color: var(--ink); text-decoration: none;
 }
-.bar i { flex: none; width: .5rem; border-radius: 2px; background: var(--teal); transition: background-color 250ms ease; }
-.bar span { align-self: center; line-height: 1.2; color: var(--muted); transition: color 250ms ease; }
-.reading .bar:not(.on) i { background: var(--teal-soft); }
+/* One column. An internship sits inside the study it belonged to, and a side
+   gig is a thin line next to whatever else was going on. */
+[data-kind] { --c: var(--teal); --soft: var(--teal-soft); }
+[data-kind="education"] { --c: var(--blue); --soft: var(--blue-soft); }
+[data-kind="internship"] { --c: var(--gold); --soft: var(--gold-soft); }
+.bar em {
+  position: absolute; left: 0; width: .5rem; top: calc(var(--from) * 100%); height: calc(var(--size) * 100%);
+  border-radius: 2px; background: var(--c); box-shadow: 0 0 0 1.5px var(--paper); font-style: normal; transition: background-color 250ms ease;
+}
+.reading .bar:not(.on) em { background: var(--soft); }
+.bar em span { top: 50%; }
+.bar[data-kind="side"] { --lane: .7rem; }
+.bar[data-kind="side"] > i { width: 3px; }
+.bar[data-kind="side"] > span { left: .65rem; }
+.bar i { flex: none; width: .5rem; border-radius: 2px; background: var(--c); transition: background-color 250ms ease; }
+.bar span { position: absolute; left: 1.35rem; top: var(--label, 50%); white-space: nowrap; translate: 0 -50%; line-height: 1.2; color: var(--muted); transition: color 250ms ease; }
+.reading .bar:not(.on) i { background: var(--soft); }
 .bar.on span { color: var(--ink); }
 
 .head { position: absolute; top: 0; left: 0; right: 0; height: 0; pointer-events: none; transition: opacity 250ms ease; }
 .head.done { opacity: 0; }
 .head::before {
   content: ''; position: absolute; top: -1px; height: 2px; background: var(--marker);
-  left: calc(var(--axis) - .25rem); width: 2rem;
+  left: calc(var(--axis) - .25rem); width: 2.5rem;
 }
 .head output {
   position: absolute; top: 0; right: calc(100% - var(--axis) + .25rem); translate: 0 -50%;
@@ -123,7 +145,7 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 .pitch span { display: inline-block; animation: word 700ms var(--out) calc(var(--i) * 550ms) backwards; }
 .tick { transform-origin: left; animation: tick 400ms var(--out) calc(200ms + var(--at) * 700ms) backwards; }
 .bar i { transform-origin: top; animation: grow 600ms var(--out) calc(250ms + var(--at) * 700ms) backwards; }
-.bar span { animation: fade 400ms ease calc(450ms + var(--at) * 700ms) backwards; }
+.bar span, .bar em { animation: fade 400ms ease calc(450ms + var(--at) * 700ms) backwards; }
 .head output, .head::before { animation: fade 300ms ease 1000ms backwards; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -135,7 +157,7 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 }
 @media (prefers-reduced-motion: reduce) {
   .pitch span { animation: fade 400ms ease; }
-  .tick, .bar i, .bar span, .head output, .head::before { animation: none; }
+  .tick, .bar i, .bar span, .bar em, .head output, .head::before { animation: none; }
   .button:active, .project:hover svg { transform: none !important; }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -159,10 +181,18 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
   .track { height: 1.25rem; }
   .tick, .tick.year { top: 0; left: auto; right: calc(var(--at) * 100%); width: 1px; height: .3rem; transform-origin: top; }
   .tick.year { height: .55rem; }
-  .tick b { right: auto; left: 50%; top: 1.5rem; transform: translateX(-50%); }
+  .tick.minor b { display: none; }
+  .tick.minor { height: .3rem; }
+  .tick b { right: auto; left: 50%; top: 1.7rem; transform: translateX(-50%); }
   /* The link is taller than the bar it draws, so a thumb can hit it. */
-  .bar { top: -.6rem; height: 2.6rem; left: auto; right: calc(var(--at) * 100%); width: calc(var(--len) * 100%); padding: 0 0 0 2px; align-items: center; }
+  .bar { top: -.75rem; height: 1.5rem; left: auto; right: calc(var(--at) * 100%); width: calc(var(--len) * 100%); padding: 0 0 0 2px; align-items: center; }
   .bar i { width: 100%; height: .5rem; }
+  .bar { align-items: flex-end; padding-bottom: .1rem; }
+  .bar em { top: auto; bottom: .1rem; height: .5rem; left: auto; right: calc(var(--from) * 100%); width: calc(var(--size) * 100%); }
+  .bar[data-kind="side"] { top: .75rem; height: 1.35rem; align-items: flex-start; }
+  .bar[data-kind="side"] > i { width: 100%; height: 3px; margin-top: .1rem; }
+  /* Short jobs are a few pixels wide here, so their links reach past the bar. */
+  .bar::after { content: ''; position: absolute; inset: 0 -.4rem; }
   .bar span { display: none; }
   .bar i { animation-name: fade; }
   .head { left: auto; right: 0; width: 0; height: 1.25rem; }
@@ -179,7 +209,7 @@ footer p { flex-basis: 100%; font-size: 1.5rem; line-height: 1.3; font-weight: 5
 @media print {
   .page, .period, .project { display: block; }
   .side { display: block; position: static; height: auto; min-height: 0; padding: 0; }
-  .time, .who nav { display: none; }
+  .time, .who nav, .key { display: none; }
   main { padding: 1.5rem 0 0; }
   section, footer { margin-top: 1.5rem; }
   .period, .project, .checks li { break-inside: avoid; padding: .75rem 0; }
