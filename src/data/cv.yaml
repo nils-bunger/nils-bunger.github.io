@@ -1,85 +1,113 @@
 # ---------------------------------------------------------------------------
 # Everything the page says. This is the only file to edit for content.
-# Text in [brackets] is placeholder until the real CV goes in.
 #
 # This repo is PUBLIC, so this file is too. Put nothing here (or in an older
 # commit) that should not be readable by anyone.
 #
-# work / education: newest first. start and end are years; end can be "present".
-# `short` is the label next to the bar on the timeline. Older jobs can share
-# one entry. A section with no entries disappears from the page.
+# work / education: newest first. start and end are a month (2023-10) or, when
+# the month is not known, a year (2013); end can also be "present".
+#   short   the label next to the bar on the timeline
+#   label   optional: the month its label sits at, when two would collide
+#   kind    work (default), side (a thin line next to the rest) or education
+#   parts   optional: smaller periods inside this one, drawn on its bar
+# A section with no entries disappears from the page.
 # ---------------------------------------------------------------------------
 
-name: "Nils"
-role: "Software test & automation engineer"
-place: "[City]"
-languages: "[Languages you work in]"
+name: "Nils Bünger"
+role: "Product/Test/Automation engineer"
+place: "Oslo, Norway"
+languages: "Dutch, German, English, Norwegian"
 
-# The one big sentence at the top. Aim for 15 to 25 words.
-pitch: "[One sentence on what you do, who it helps, and why somebody should keep reading.]"
+pitch: "I automate and improve systems where software meets hardware, with a focus on best practices and solutions that last."
 
+# No email on purpose: an address on a public page gets harvested.
 linkedin: "https://www.linkedin.com/in/nils-b%C3%BCnger/"
 github: "https://github.com/noodle-"
-# No email on purpose: an address on a public page gets harvested.
 
 work:
-  - title: "[Current role]"
-    org: "[Employer A]"
-    short: "[Employer A]"
-    start: 2024
+  - title: "Product Engineer"
+    org: "Comrod"
+    short: "Comrod"
+    start: 2026-10
     end: present
     points:
-      - "[The thing you are responsible for, and for whom. One line, two at most.]"
-      - "[Something you built, with the tools you used.]"
-      - "[What got better because of it, with a number if you have one.]"
+      - "Keeping the production of power supplies running, and improving the processes and software behind it"
+      - "Exploring where automation and AI can make production better"
 
-  - title: "[Previous role]"
-    org: "[Employer B]"
-    short: "[Employer B]"
-    start: 2021
-    end: 2023
+  - title: "Independent projects and upskilling"
+    org: "Oslo"
+    short: "Upskilling"
+    start: 2025-08
+    end: 2026-09
     points:
-      - "[Something you built, with the tools you used.]"
-      - "[What got better because of it, with a number if you have one.]"
+      - "Built a home automation setup with Home Assistant"
+      - "Ran it with other self-hosted services in Docker on a Linux server, with my own scripts for monitoring and nightly backups"
+      - "Created a job search tool in TypeScript, with LLM-assisted development: it collects job ads, has an LLM score them against a profile, and tracks applications on a board"
+      - "Took my Norwegian to B2"
 
-  - title: "[Earlier role]"
-    org: "[Employer C]"
-    short: "[Employer C]"
-    start: 2021
-    end: 2021
+  - title: "Software Test Engineer"
+    org: "AutoStore"
+    short: "AutoStore"
+    start: 2023-10
+    end: 2025-07
     points:
-      - "[One line is enough for older roles.]"
+      - "Deployed and validated new software and firmware at six customer warehouses across Scandinavia, during live upgrades with near-zero downtime"
+      - "Owned the testing of a core component of large-scale robotic warehouse systems"
+      - "Wrote the best practices for testing, releases and site visits"
 
-education:
-  - title: "[Degree]"
-    org: "[University]"
-    short: "[University]"
-    start: 2015
-    end: 2019
+  - title: "RPA & Automation Engineer"
+    org: "Strawberry (formerly Nordic Choice Hotels)"
+    short: "Strawberry"
+    start: 2021-10
+    end: 2023-09
+    points:
+      - "Automated manual back-office workflows, mainly with Python and API integrations, alongside UiPath"
+      - "Introduced coding standards and best practices for the automations"
+
+  - title: "Technical Support"
+    org: "Scala, the Netherlands"
+    short: "Scala"
+    start: 2021-03
+    end: 2021-06
+    points:
+      - "Automated procedures with Python and Selenium, alongside the support work"
+
+  - title: "IT support"
+    org: "Self-employed, the Netherlands"
+    short: "IT support"
+    start: 2019-11
+    end: 2021-10
+    label: 2020-05
+    kind: side
     points: []
 
-# url is optional. Without it the project is plain text.
-projects:
-  - title: "[Project one]"
-    text: "[What it does, what you used, and what it shows about how you work.]"
-    url: ""
-  - title: "[Project two]"
-    text: "[What it does, what you used, and what it shows about how you work.]"
-    url: ""
-  - title: "[Project three]"
-    text: "[What it does, what you used, and what it shows about how you work.]"
-    url: ""
+education:
+  - title: "BSc ICT, Software Engineering"
+    org: "Hogeschool Zuyd, Heerlen, the Netherlands"
+    short: "Zuyd"
+    start: 2013
+    end: 2019
+    label: 2014-10
+    parts:
+      - { short: "LARKinfolab", start: 2018-09, end: 2019-04, kind: internship }
+      - { short: "Pcdata", start: 2016-02, end: 2016-07, kind: internship }
+    kind: education
+    points:
+      - "Internship at LARKinfolab, Sep 2018 to Apr 2019: a C# tool that lists the plugin versions in Qlik dashboards"
+      - "Exchange semester at Lapland University of Applied Sciences, Rovaniemi, Finland, Jan to Jun 2017: embedded systems and Unity"
+      - "Internship at Pcdata, Feb to Jul 2016: an Android app that talks to a Raspberry Pi over Bluetooth"
+  - title: "Technician diploma, Electrical and Industrial Automation"
+    org: "Arcus College, Heerlen, the Netherlands"
+    short: "Arcus"
+    start: 2009
+    end: 2013
+    kind: education
+    points: []
 
-skills:
-  - name: "[Test automation]"
-    items: "[tools and frameworks you would be happy to be asked about]"
-  - name: "[Process automation]"
-    items: "[tools and platforms]"
-  - name: "[Languages and infrastructure]"
-    items: "[programming languages, CI, containers]"
+projects: []
 
-certifications:
-  - name: "[Certificate]"
-    by: "[Issuer, year]"
+skills: []
+
+certifications: []
 
 closing: "This is the short version. The full CV is a message away."

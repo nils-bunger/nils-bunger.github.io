@@ -3,7 +3,7 @@
 A one-page introduction, built with Astro and hosted on GitHub Pages. It is the
 short version of a CV, for people who were handed the link.
 
-**All content is in `src/data/cv.yaml`.** Text in [brackets] is placeholder.
+**All content is in `src/data/cv.yaml`.**
 This repo is public, so everything in that file, and in its history, is too.
 
 ## How the page works
@@ -13,10 +13,12 @@ along it from today back to the oldest entry, and the bar of the entry you are
 reading stays lit. Clicking a bar jumps to that entry. On a narrow screen the
 timeline becomes a strip that stays at the top.
 
-- Dates are years only, and bars follow each other in page order. It is a
-  sequence, not a calendar to scale.
+- The timeline is a calendar, to scale. Colours tell work, internships and
+  education apart; a side job is a thin line next to the rest.
+- Dates are months. Where only the year is known, the page shows the year and
+  the bar starts or ends in the middle of it.
 - A section with no entries in `cv.yaml` disappears, including its link.
-- A wrong date fails the build.
+- A date that can't be read, or that ends before it starts, fails the build.
 - With reduced motion switched on, the text only fades in and the marker steps
   from entry to entry. Without JavaScript the timeline is a list of links.
 - Printing gives a plain one-column CV.

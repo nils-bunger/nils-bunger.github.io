@@ -1,19 +1,23 @@
 ---
 import '@fontsource-variable/schibsted-grotesk';
 import '../styles.css';
-import cv, { work, education, periods } from '../data/cv';
+import cv, { work, education, periods, now, oldest, at } from '../data/cv';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 const home = Astro.site!.origin + base;
-const title = `${cv.name}, ${cv.role.toLowerCase()}`;
+const title = `${cv.name}, ${cv.role}`;
 
-// A labelled tick where each period starts, small ones for the years inside it.
-const ticks: { at: number; year?: number }[] = [];
-for (const [i, p] of periods.entries()) {
-  const years = p.last - p.first + 1;
-  for (let k = 1; k < years; k++) ticks.push({ at: p.a + ((p.b - p.a) * k) / years });
-  ticks.push({ at: p.b, year: periods[i + 1]?.first === p.first ? undefined : p.first });
-}
+// A tick at the start of every year. Every other year has a label, and on a
+// narrow screen only every fourth.
+const ticks: { at: number; year: number }[] = [];
+for (let y = Math.ceil(oldest / 12); y * 12 < now; y++) ticks.push({ at: at(y * 12), year: y });
+
+// Icons: a briefcase, a map pin and a speech bubble.
+const facts = [
+  [cv.role, 'M3 7h14v9.5H3zM7 7V4h6v3M3 11.5h14'],
+  [cv.place, 'M10 17.5c-3.5-3.9-5.5-6.7-5.5-9.2a5.5 5.5 0 0 1 11 0c0 2.5-2 5.3-5.5 9.2zM10 10.2a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8z'],
+  [cv.languages, 'M3 4h14v9.5H9.5L6 17v-3.5H3zM6.5 7.5h7M6.5 10.2h4.5'],
+].filter(([text]) => text);
 
 const sections = [
   work.length && ['work', 'Experience'],
@@ -48,21 +52,29 @@ const sections = [
   <header class="side">
     <div class="who">
       <h1>{cv.name}</h1>
-      <p>{cv.role}{[cv.place, cv.languages].filter(Boolean).map((t) => <><br />{t}</>)}</p>
+      <ul class="facts">
+        {facts.map(([text, path]) => (
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d={path} /></svg>{text}</li>
+        ))}
+      </ul>
       <nav aria-label="Sections">
         {sections.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
       </nav>
+      <ul class="key" aria-hidden="true">
+        <li data-kind="work">Work</li><li data-kind="internship">Internship</li><li data-kind="education">Education</li>
+      </ul>
     </div>
 
     <nav class="time" aria-label="Timeline">
-      <div class="track">
+      <div class="track" data-now={now} data-oldest={oldest}>
         {ticks.map((t) => (
-          <span class:list={['tick', { year: t.year }]} style={`--at:${t.at.toFixed(4)}`} aria-hidden="true">{t.year && <b>{t.year}</b>}</span>
+          <span class:list={['tick', { year: t.year % 2 === 0, minor: t.year % 4 !== 2 }]} style={`--at:${t.at.toFixed(4)}`} aria-hidden="true">{t.year % 2 === 0 && <b>{t.year}</b>}</span>
         ))}
         {periods.map((p) => (
-          <a class="bar" href={`#${p.id}`} data-for={p.id} aria-label={`${p.title}, ${p.org}, ${p.dates}`}
-             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)}`}>
+          <a class="bar" href={`#${p.id}`} data-for={p.id} data-kind={p.kind} aria-label={`${p.title}, ${p.org}, ${p.dates}`}
+             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)};--label:${(((p.mid - p.a) / (p.b - p.a)) * 100).toFixed(1)}%`}>
             <i></i><span>{p.short}</span>
+            {p.parts.map((q) => <em data-kind={q.kind} style={`--from:${q.from.toFixed(4)};--size:${q.size.toFixed(4)}`}><span>{q.short}</span></em>)}
           </a>
         ))}
         <div class="head" aria-hidden="true" hidden><output>Now</output></div>
@@ -82,7 +94,7 @@ const sections = [
       <section id={id}>
         <h2>{name}</h2>
         {list.map((p: any) => (
-          <article class="period" id={p.id} data-a={p.a} data-b={p.b} data-first={p.first} data-last={p.last} data-present={p.present} tabindex="-1">
+          <article class="period" id={p.id} data-a={p.a} data-b={p.b} data-exact={p.exact} tabindex="-1">
             <p class="dates">{p.dates}</p>
             <div>
               <h3>{p.title}</h3>
@@ -143,7 +155,7 @@ const sections = [
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const periods = [...document.querySelectorAll<HTMLElement>('.period')].map((el) => ({
     el, top: 0, bottom: 0, a: Number(el.dataset.a), b: Number(el.dataset.b),
-    first: Number(el.dataset.first), last: Number(el.dataset.last), present: el.dataset.present === 'true',
+    exact: el.dataset.exact === 'true',
   }));
   type Period = (typeof periods)[number];
 
@@ -188,11 +200,14 @@ const sections = [
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
   }
 
-  function yearAt(at: number) {
-    const p = periods.find((p) => at <= p.b) ?? periods[periods.length - 1];
-    const into = (at - p.a) / (p.b - p.a);
-    if (p.present && into * (p.last - p.first + 1) < 1) return 'Now';
-    return String(Math.max(p.first, p.last - Math.floor(into * (p.last - p.first + 1))));
+  // The marker names the month it points at, or the year where that is all we know.
+  const names = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const newest = Number(track.dataset.now), oldest = Number(track.dataset.oldest);
+  function dateAt(at: number) {
+    if (at < 0.002) return 'Now';
+    const m = Math.max(oldest, Math.ceil(newest - at * (newest - oldest)) - 1);
+    const year = String(Math.floor(m / 12));
+    return active && !active.exact ? year : `${names[m % 12]} ${year}`;
   }
 
   function step(t: number) {
@@ -200,7 +215,7 @@ const sections = [
     shown = calm.matches || Math.abs(gap) < 0.0005 ? target : shown + gap * (1 - Math.exp(-Math.max(1, t - last) / 80));
     last = t;
     const px = shown * length;
-    const text = yearAt(shown);
+    const text = dateAt(shown);
     if (flag.textContent !== text) flag.textContent = text;
     head.style.transform = sideways ? `translateX(${-px}px)` : `translateY(${px}px)`;
     // On the strip, keep the label inside the screen at both ends.
