@@ -1,0 +1,231 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '../styles.css';
+import cv, { work, education, periods } from '../data/cv';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
+const home = Astro.site!.origin + base;
+const title = `${cv.name}, ${cv.role.toLowerCase()}`;
+
+// A labelled tick where each period starts, small ones for the years inside it.
+const ticks: { at: number; year?: number }[] = [];
+for (const [i, p] of periods.entries()) {
+  const years = p.last - p.first + 1;
+  for (let k = 1; k < years; k++) ticks.push({ at: p.a + ((p.b - p.a) * k) / years });
+  ticks.push({ at: p.b, year: periods[i + 1]?.first === p.first ? undefined : p.first });
+}
+
+const sections = [
+  work.length && ['work', 'Experience'],
+  education.length && ['education', 'Education'],
+  cv.projects?.length && ['projects', 'Projects'],
+  (cv.skills?.length || cv.certifications?.length) && ['skills', 'Skills'],
+].filter(Boolean) as [string, string][];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={title} />
+  <!-- Search engines have to be able to fetch the page to see noindex, so
+       robots.txt only turns away AI crawlers. noai is a convention few honour. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai" />
+  <meta name="theme-color" content="#f3f6f4" />
+  <link rel="icon" href={base + 'favicon.ico'} sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href={base + 'favicon-32x32.png'} />
+  <link rel="apple-touch-icon" href={base + 'apple-touch-icon.png'} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:url" content={home} />
+  <meta property="og:image" content={home + 'og-card.png'} />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<div class="page">
+
+  <header class="side">
+    <div class="who">
+      <h1>{cv.name}</h1>
+      <p>{cv.role}{[cv.place, cv.languages].filter(Boolean).map((t) => <><br />{t}</>)}</p>
+      <nav aria-label="Sections">
+        {sections.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
+      </nav>
+    </div>
+
+    <nav class="time" aria-label="Timeline">
+      <div class="track">
+        {ticks.map((t) => (
+          <span class:list={['tick', { year: t.year }]} style={`--at:${t.at.toFixed(4)}`} aria-hidden="true">{t.year && <b>{t.year}</b>}</span>
+        ))}
+        {periods.map((p) => (
+          <a class="bar" href={`#${p.id}`} data-for={p.id} aria-label={`${p.title}, ${p.org}, ${p.dates}`}
+             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)}`}>
+            <i></i><span>{p.short}</span>
+          </a>
+        ))}
+        <div class="head" aria-hidden="true" hidden><output>Now</output></div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <p class="pitch" set:html={
+      // One span per word so the sentence can arrive as a wave. The gaps shrink
+      // towards the end, which keeps a long sentence from dragging.
+      String(cv.pitch).split(' ').map((w: string, i: number, all: string[]) =>
+        `<span style="--i:${Math.sqrt(i / all.length).toFixed(3)}">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ')
+    } />
+
+    {[['work', 'Experience', work], ['education', 'Education', education]].map(([id, name, list]: any) => list.length > 0 && (
+      <section id={id}>
+        <h2>{name}</h2>
+        {list.map((p: any) => (
+          <article class="period" id={p.id} data-a={p.a} data-b={p.b} data-first={p.first} data-last={p.last} data-present={p.present} tabindex="-1">
+            <p class="dates">{p.dates}</p>
+            <div>
+              <h3>{p.title}</h3>
+              <p class="org">{p.org}</p>
+              {p.points.length > 0 && <ul>{p.points.map((t: string) => <li>{t}</li>)}</ul>}
+            </div>
+          </article>
+        ))}
+      </section>
+    ))}
+
+    {cv.projects?.length > 0 && (
+      <section id="projects">
+        <h2>Projects</h2>
+        {cv.projects.map((p: any) => {
+          const Tag = p.url ? 'a' : 'div';
+          return (
+            <Tag class="project" href={p.url || undefined}>
+              <h3>{p.title}{p.url && <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" /></svg>}</h3>
+              <p>{p.text}</p>
+            </Tag>
+          );
+        })}
+      </section>
+    )}
+
+    {(cv.skills?.length > 0 || cv.certifications?.length > 0) && (
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul class="checks">
+          {[...(cv.skills ?? []).map((s: any) => [s.name, s.items]), ...(cv.certifications ?? []).map((c: any) => [c.name, c.by])].map(([a, b]) => (
+            <li>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M4 10.5l4 4 8-9" /></svg>
+              <div><h3>{a}</h3><p>{b}</p></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <footer>
+      <p>{cv.closing}</p>
+      <a class="button" href={cv.linkedin} rel="me">Message me on LinkedIn</a>
+      <a href={cv.github} rel="me">GitHub</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Reading position drives the timeline: the marker travels from today back
+  // to the oldest entry while you scroll. Without JS the timeline is a plain
+  // list of links and the marker stays hidden.
+  const time = document.querySelector<HTMLElement>('.time')!;
+  const track = time.querySelector<HTMLElement>('.track')!;
+  const head = time.querySelector<HTMLElement>('.head')!;
+  const flag = head.querySelector('output')!;
+  const bars = new Map([...time.querySelectorAll<HTMLElement>('.bar')].map((b) => [b.dataset.for!, b]));
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const periods = [...document.querySelectorAll<HTMLElement>('.period')].map((el) => ({
+    el, top: 0, bottom: 0, a: Number(el.dataset.a), b: Number(el.dataset.b),
+    first: Number(el.dataset.first), last: Number(el.dataset.last), present: el.dataset.present === 'true',
+  }));
+  type Period = (typeof periods)[number];
+
+  // Everything that needs layout is measured here, not on every frame.
+  let view = 0, range = 0, inset = 0, length = 0, sideways = false;
+  function measure() {
+    view = innerHeight;
+    range = Math.max(1, document.documentElement.scrollHeight - view);
+    sideways = getComputedStyle(time).position === 'sticky';
+    inset = sideways ? time.offsetHeight + 24 : 96;
+    length = sideways ? track.clientWidth : track.clientHeight;
+    for (const p of periods) {
+      // offsetTop ignores the entrance transform, a client rect would not.
+      p.top = p.el.offsetTop;
+      p.bottom = p.top + p.el.offsetHeight;
+    }
+    aim();
+  }
+
+  // The reading line moves from the top of the window to the bottom over the
+  // length of the page, so the first and the last entry are both reachable.
+  const lineAt = (y: number) => y + inset + (view - inset) * (y / range);
+
+  let target = 0, shown = 0, active: Period | null = null, frame = 0, last = 0;
+  function aim() {
+    const line = lineAt(Math.min(range, Math.max(0, scrollY)));
+    let hit: Period | null = null;
+    for (const p of periods) if (line >= p.top) hit = p;
+    const done = !!hit && hit === periods[periods.length - 1] && line > hit.bottom;
+    const next = done ? null : hit;
+    if (next !== active) {
+      for (const p of [active, next]) if (p) {
+        p.el.classList.toggle('on', p === next);
+        bars.get(p.el.id)?.classList.toggle('on', p === next);
+      }
+      active = next;
+    }
+    time.classList.toggle('reading', !!active);
+    head.classList.toggle('done', done);
+    const into = hit ? Math.min(1, (line - hit.top) / (hit.bottom - hit.top)) : 0;
+    target = hit ? hit.a + (hit.b - hit.a) * (calm.matches ? 0.5 : into) : 0;
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
+  }
+
+  function yearAt(at: number) {
+    const p = periods.find((p) => at <= p.b) ?? periods[periods.length - 1];
+    const into = (at - p.a) / (p.b - p.a);
+    if (p.present && into * (p.last - p.first + 1) < 1) return 'Now';
+    return String(Math.max(p.first, p.last - Math.floor(into * (p.last - p.first + 1))));
+  }
+
+  function step(t: number) {
+    const gap = target - shown;
+    shown = calm.matches || Math.abs(gap) < 0.0005 ? target : shown + gap * (1 - Math.exp(-Math.max(1, t - last) / 80));
+    last = t;
+    const px = shown * length;
+    const text = yearAt(shown);
+    if (flag.textContent !== text) flag.textContent = text;
+    head.style.transform = sideways ? `translateX(${-px}px)` : `translateY(${px}px)`;
+    // On the strip, keep the label inside the screen at both ends.
+    const half = flag.offsetWidth / 2;
+    flag.style.transform = sideways ? `translateX(${Math.min(0, px - half) - Math.min(0, length - px - half)}px)` : '';
+    frame = shown === target ? 0 : requestAnimationFrame(step);
+  }
+
+  // A bar scrolls to the spot where its own entry is the one being read.
+  time.addEventListener('click', (e) => {
+    const bar = (e.target as Element).closest<HTMLElement>('.bar');
+    const span = periods.find((p) => p.el.id === bar?.dataset.for);
+    if (!bar || !span || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    history.replaceState(null, '', '#' + span.el.id);
+    span.el.focus({ preventScroll: true });
+    scrollTo({ top: ((span.top + 2 - inset) * range) / (range + view - inset), behavior: calm.matches ? 'auto' : 'smooth' });
+  });
+
+  head.hidden = false;
+  addEventListener('scroll', aim, { passive: true });
+  new ResizeObserver(measure).observe(document.body);
+  addEventListener('resize', measure);
+  calm.addEventListener('change', aim);
+  measure();
+</script>
+</body>
+</html>

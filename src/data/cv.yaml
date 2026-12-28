@@ -1,0 +1,85 @@
+# ---------------------------------------------------------------------------
+# Everything the page says. This is the only file to edit for content.
+# Text in [brackets] is placeholder until the real CV goes in.
+#
+# This repo is PUBLIC, so this file is too. Put nothing here (or in an older
+# commit) that should not be readable by anyone.
+#
+# work / education: newest first. start and end are years; end can be "present".
+# `short` is the label next to the bar on the timeline. Older jobs can share
+# one entry. A section with no entries disappears from the page.
+# ---------------------------------------------------------------------------
+
+name: "Nils"
+role: "Software test & automation engineer"
+place: "[City]"
+languages: "[Languages you work in]"
+
+# The one big sentence at the top. Aim for 15 to 25 words.
+pitch: "[One sentence on what you do, who it helps, and why somebody should keep reading.]"
+
+linkedin: "https://www.linkedin.com/in/nils-b%C3%BCnger/"
+github: "https://github.com/noodle-"
+# No email on purpose: an address on a public page gets harvested.
+
+work:
+  - title: "[Current role]"
+    org: "[Employer A]"
+    short: "[Employer A]"
+    start: 2024
+    end: present
+    points:
+      - "[The thing you are responsible for, and for whom. One line, two at most.]"
+      - "[Something you built, with the tools you used.]"
+      - "[What got better because of it, with a number if you have one.]"
+
+  - title: "[Previous role]"
+    org: "[Employer B]"
+    short: "[Employer B]"
+    start: 2021
+    end: 2023
+    points:
+      - "[Something you built, with the tools you used.]"
+      - "[What got better because of it, with a number if you have one.]"
+
+  - title: "[Earlier role]"
+    org: "[Employer C]"
+    short: "[Employer C]"
+    start: 2021
+    end: 2021
+    points:
+      - "[One line is enough for older roles.]"
+
+education:
+  - title: "[Degree]"
+    org: "[University]"
+    short: "[University]"
+    start: 2015
+    end: 2019
+    points: []
+
+# url is optional. Without it the project is plain text.
+projects:
+  - title: "[Project one]"
+    text: "[What it does, what you used, and what it shows about how you work.]"
+    url: ""
+  - title: "[Project two]"
+    text: "[What it does, what you used, and what it shows about how you work.]"
+    url: ""
+  - title: "[Project three]"
+    text: "[What it does, what you used, and what it shows about how you work.]"
+    url: ""
+
+skills:
+  - name: "[Test automation]"
+    items: "[tools and frameworks you would be happy to be asked about]"
+  - name: "[Process automation]"
+    items: "[tools and platforms]"
+  - name: "[Languages and infrastructure]"
+    items: "[programming languages, CI, containers]"
+
+certifications:
+  - name: "[Certificate]"
+    by: "[Issuer, year]"
+
+closing: "This is the short version. The full CV is a message away."
