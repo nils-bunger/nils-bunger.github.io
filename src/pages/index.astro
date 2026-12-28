@@ -224,7 +224,10 @@ const sections = [
     frame = shown === target ? 0 : requestAnimationFrame(step);
   }
 
-  // A bar scrolls to the spot where its own entry is the one being read.
+  // Scrolls to the spot where this entry is the one being read.
+  const show = (p: Period, behavior: ScrollBehavior) =>
+    scrollTo({ top: ((p.top + 2 - inset) * range) / (range + view - inset), behavior });
+
   time.addEventListener('click', (e) => {
     const bar = (e.target as Element).closest<HTMLElement>('.bar');
     const span = periods.find((p) => p.el.id === bar?.dataset.for);
@@ -232,7 +235,7 @@ const sections = [
     e.preventDefault();
     history.replaceState(null, '', '#' + span.el.id);
     span.el.focus({ preventScroll: true });
-    scrollTo({ top: ((span.top + 2 - inset) * range) / (range + view - inset), behavior: calm.matches ? 'auto' : 'smooth' });
+    show(span, calm.matches ? 'auto' : 'smooth');
   });
 
   head.hidden = false;
@@ -241,6 +244,12 @@ const sections = [
   addEventListener('resize', measure);
   calm.addEventListener('change', aim);
   measure();
+
+  // The browser puts a linked entry at the very top, where the reading line isn't.
+  // A reload keeps the position it had.
+  const linked = periods.find((p) => '#' + p.el.id === location.hash);
+  const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (linked && visit?.type === 'navigate') document.fonts.ready.then(() => { measure(); show(linked, 'instant'); });
 </script>
 </body>
 </html>

@@ -51,7 +51,9 @@ npm.cmd run dev      # http://localhost:4321/
 npm.cmd run build
 ```
 
-Pull requests are built. Merging to `main` builds and publishes.
+Pull requests are built. Merging to `main` builds and publishes, and so does a
+monthly run that keeps "now" on the timeline current. The build fails if the
+`noindex` tag or the AI crawler list goes missing.
 
 `.claude/skills/` holds eight of Emil Kowalski's design and animation skills
 (github.com/emilkowalski/skills, MIT).
