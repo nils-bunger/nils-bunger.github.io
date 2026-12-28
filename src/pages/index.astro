@@ -12,6 +12,8 @@ const title = `${cv.name}, ${cv.role}`;
 const ticks: { at: number; year: number }[] = [];
 for (let y = Math.ceil(oldest / 12); y * 12 < now; y++) ticks.push({ at: at(y * 12), year: y });
 
+const label = (p: { a: number; b: number; mid: number }) => `${(((p.mid - p.a) / (p.b - p.a)) * 100).toFixed(1)}%`;
+
 // Icons: a briefcase, a map pin and a speech bubble.
 const facts = [
   [cv.role, 'M3 7h14v9.5H3zM7 7V4h6v3M3 11.5h14'],
@@ -71,11 +73,15 @@ const sections = [
           <span class:list={['tick', { year: t.year % 2 === 0, minor: t.year % 4 !== 2 }]} style={`--at:${t.at.toFixed(4)}`} aria-hidden="true">{t.year % 2 === 0 && <b>{t.year}</b>}</span>
         ))}
         {periods.map((p) => (
-          <a class="bar" href={`#${p.id}`} data-for={p.id} data-kind={p.kind} aria-label={`${p.title}, ${p.org}, ${p.dates}`}
-             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)};--label:${(((p.mid - p.a) / (p.b - p.a)) * 100).toFixed(1)}%`}>
-            <i></i><span>{p.short}</span>
-            {p.parts.map((q) => <em data-kind={q.kind} style={`--from:${q.from.toFixed(4)};--size:${q.size.toFixed(4)}`}><span>{q.short}</span></em>)}
-          </a>
+          <div class:list={['bar', { wraps: p.parts.length }]} data-for={p.id} data-kind={p.kind}
+             style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)};--label:${label(p)}`}>
+            {p.parts.length > 0 && <s style={`--top:${label(p)};--end:${label({ ...p, mid: Math.max(...p.parts.map((q) => q.mid)) })}`}></s>}
+            <a class="whole" href={`#${p.id}`} aria-label={`${p.title}, ${p.org}, ${p.dates}`}><i></i><span>{p.short}</span></a>
+            {p.parts.map((q) => (
+              <a class="part" href={`#${q.id}`} data-for={q.id} data-kind={q.kind} aria-label={`${q.short}, ${q.kind}, ${q.dates}`}
+                 style={`--from:${q.from.toFixed(4)};--size:${q.size.toFixed(4)};--label:${label(q)}`}><span>{q.short}</span></a>
+            ))}
+          </div>
         ))}
         <div class="head" aria-hidden="true" hidden><output>Now</output></div>
       </div>
@@ -99,7 +105,10 @@ const sections = [
             <div>
               <h3>{p.title}</h3>
               <p class="org">{p.org}</p>
-              {p.points.length > 0 && <ul>{p.points.map((t: string) => <li>{t}</li>)}</ul>}
+              {p.points.length > 0 && <ul>{p.points.map((t: string, i: number) => {
+                const q = p.parts.find((q: any) => q.point === i);
+                return q ? <li id={q.id} data-a={q.a} data-b={q.b} tabindex="-1">{t}</li> : <li>{t}</li>;
+              })}</ul>}
             </div>
           </article>
         ))}
@@ -151,53 +160,75 @@ const sections = [
   const track = time.querySelector<HTMLElement>('.track')!;
   const head = time.querySelector<HTMLElement>('.head')!;
   const flag = head.querySelector('output')!;
-  const bars = new Map([...time.querySelectorAll<HTMLElement>('.bar')].map((b) => [b.dataset.for!, b]));
+  const bars = new Map([...time.querySelectorAll<HTMLElement>('[data-for]')].map((b) => [b.dataset.for!, b]));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const stop = (el: HTMLElement) => ({ el, top: 0, bottom: 0, a: Number(el.dataset.a), b: Number(el.dataset.b) });
+  type Stop = ReturnType<typeof stop>;
   const periods = [...document.querySelectorAll<HTMLElement>('.period')].map((el) => ({
-    el, top: 0, bottom: 0, a: Number(el.dataset.a), b: Number(el.dataset.b),
-    exact: el.dataset.exact === 'true',
+    ...stop(el), exact: el.dataset.exact === 'true',
+    parts: [...el.querySelectorAll<HTMLElement>('li[id]')].map(stop),
   }));
   type Period = (typeof periods)[number];
+  const parts = periods.flatMap((p) => p.parts);
+  const stops: Stop[] = [...periods, ...parts];
+
+  let range = 0, inset = 0, length = 0, sideways = false;
+
+  // What sits just below the top of the window is what is being read. The footer
+  // is tall enough for the last entry to get there too.
+  const lead = 64;
+  const lineAt = (y: number) => y + inset + lead;
 
   // Everything that needs layout is measured here, not on every frame.
-  let view = 0, range = 0, inset = 0, length = 0, sideways = false;
   function measure() {
-    view = innerHeight;
-    range = Math.max(1, document.documentElement.scrollHeight - view);
+    range = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     sideways = getComputedStyle(time).position === 'sticky';
-    inset = sideways ? time.offsetHeight + 24 : 96;
+    inset = sideways ? time.offsetHeight + 8 : 48;
     length = sideways ? track.clientWidth : track.clientHeight;
-    for (const p of periods) {
+    for (const p of stops) {
       // offsetTop ignores the entrance transform, a client rect would not.
-      p.top = p.el.offsetTop;
+      p.top = 0;
+      for (let el: HTMLElement | null = p.el; el; el = el.offsetParent as HTMLElement | null) p.top += el.offsetTop;
       p.bottom = p.top + p.el.offsetHeight;
     }
+    // The marker reaches the oldest date by the end of the page.
+    const final = periods[periods.length - 1];
+    final.bottom = Math.max(final.top + lead + 1, Math.min(final.bottom, lineAt(range)));
     aim();
   }
 
-  // The reading line moves from the top of the window to the bottom over the
-  // length of the page, so the first and the last entry are both reachable.
-  const lineAt = (y: number) => y + inset + (view - inset) * (y / range);
-
-  let target = 0, shown = 0, active: Period | null = null, frame = 0, last = 0;
+  let target = 0, shown = 0, active: Period | null = null, inside: Stop | null = null, frame = 0, last = 0;
+  function light(s: Stop | null, on: boolean) {
+    if (!s) return;
+    s.el.classList.toggle('on', on);
+    bars.get(s.el.id)?.classList.toggle('on', on);
+  }
   function aim() {
     const line = lineAt(Math.min(range, Math.max(0, scrollY)));
     let hit: Period | null = null;
     for (const p of periods) if (line >= p.top) hit = p;
     const done = !!hit && hit === periods[periods.length - 1] && line > hit.bottom;
     const next = done ? null : hit;
-    if (next !== active) {
-      for (const p of [active, next]) if (p) {
-        p.el.classList.toggle('on', p === next);
-        bars.get(p.el.id)?.classList.toggle('on', p === next);
-      }
-      active = next;
-    }
+    if (next !== active) { light(active, false); light(next, true); active = next; }
+    const part = next?.parts.find((q) => line >= q.top && line <= q.bottom) ?? null;
+    if (part !== inside) { light(inside, false); light(part, true); inside = part; }
     time.classList.toggle('reading', !!active);
     head.classList.toggle('done', done);
-    const into = hit ? Math.min(1, (line - hit.top) / (hit.bottom - hit.top)) : 0;
-    target = hit ? hit.a + (hit.b - hit.a) * (calm.matches ? 0.5 : into) : 0;
+    const spot = part ?? hit;
+    target = !hit || !spot ? 0 : calm.matches ? (spot.a + spot.b) / 2 : along(hit, line);
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
+  }
+
+  // Where the marker is for a reading line inside an entry. A line of text about
+  // a smaller period pulls it to the dates of that period.
+  function along(p: Period, line: number) {
+    let y = p.top + lead, at = p.a;
+    if (line <= y) return at;
+    for (const [y2, at2] of [...p.parts.flatMap((q) => [[q.top, q.a], [q.bottom, q.b]]), [p.bottom, p.b]]) {
+      if (line < y2) return at + (at2 - at) * ((line - y) / (y2 - y));
+      y = y2; at = at2;
+    }
+    return p.b;
   }
 
   // The marker names the month it points at, or the year where that is all we know.
@@ -207,7 +238,7 @@ const sections = [
     if (at < 0.002) return 'Now';
     const m = Math.max(oldest, Math.ceil(newest - at * (newest - oldest)) - 1);
     const year = String(Math.floor(m / 12));
-    return active && !active.exact ? year : `${names[m % 12]} ${year}`;
+    return active && !active.exact && !inside ? year : `${names[m % 12]} ${year}`;
   }
 
   function step(t: number) {
@@ -224,14 +255,26 @@ const sections = [
     frame = shown === target ? 0 : requestAnimationFrame(step);
   }
 
-  // Scrolls to the spot where this entry is the one being read.
-  const show = (p: Period, behavior: ScrollBehavior) =>
-    scrollTo({ top: ((p.top + 2 - inset) * range) / (range + view - inset), behavior });
+  // Scrolls this to the top of the window. A single line stops a little lower,
+  // on the reading line.
+  const show = (p: Stop, behavior: ScrollBehavior) =>
+    scrollTo({ top: p.top - inset - (parts.includes(p) ? lead - 16 : 0), behavior });
+
+  // On the strip some bars are a few pixels wide, so a tap counts for whatever is
+  // closest, as if everything were at least 24 pixels wide.
+  function nearest(x: number) {
+    const at = track.getBoundingClientRect().right - x;
+    const off = (s: Stop) => Math.abs(at - ((s.a + s.b) / 2) * length) / Math.max(12, ((s.b - s.a) / 2) * length);
+    const pick = (list: Stop[]) => list.reduce((p, q) => (off(q) < off(p) ? q : p));
+    const part = parts.length ? pick(parts) : null;
+    return part && off(part) <= 1 ? part : pick(periods);
+  }
 
   time.addEventListener('click', (e) => {
-    const bar = (e.target as Element).closest<HTMLElement>('.bar');
-    const span = periods.find((p) => p.el.id === bar?.dataset.for);
-    if (!bar || !span || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const link = (e.target as Element).closest('a');
+    // A key press on a link also arrives as a click, with detail 0.
+    const span = sideways && e.detail ? nearest(e.clientX) : stops.find((p) => '#' + p.el.id === link?.hash);
+    if (!span || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     history.replaceState(null, '', '#' + span.el.id);
     span.el.focus({ preventScroll: true });
@@ -245,9 +288,9 @@ const sections = [
   calm.addEventListener('change', aim);
   measure();
 
-  // The browser puts a linked entry at the very top, where the reading line isn't.
+  // The browser is a little off here, because entries slide in while they appear.
   // A reload keeps the position it had.
-  const linked = periods.find((p) => '#' + p.el.id === location.hash);
+  const linked = stops.find((p) => '#' + p.el.id === location.hash);
   const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   if (linked && visit?.type === 'navigate') document.fonts.ready.then(() => { measure(); show(linked, 'instant'); });
 </script>
