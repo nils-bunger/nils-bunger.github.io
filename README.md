@@ -10,8 +10,8 @@ This repo is public, so everything in that file, and in its history, is too.
 
 The side column holds the name and a timeline. While you read, a marker travels
 along it from today back to the oldest entry, and the bar of the entry you are
-reading stays lit. Clicking a bar puts that entry at the top, and clicking an internship
-or the exchange to its own line. On a narrow screen the timeline becomes a strip
+reading stays lit. Clicking a bar brings that entry to the top of the window, and
+clicking an internship or the exchange brings up its own line. On a narrow screen the timeline becomes a strip
 that stays at the top, where a tap goes to whatever is closest.
 
 - The timeline is a calendar, to scale. A study wraps around its internships and
