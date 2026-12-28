@@ -75,6 +75,7 @@ const sections = [
         {periods.map((p) => (
           <div class:list={['bar', { wraps: p.parts.length }]} data-for={p.id} data-kind={p.kind}
              style={`--at:${p.a.toFixed(4)};--len:${(p.b - p.a).toFixed(4)};--label:${label(p)}`}>
+            {p.parts.length > 0 && <s style={`--top:${label(p)};--end:${label({ ...p, mid: Math.max(...p.parts.map((q) => q.mid)) })}`}></s>}
             <a class="whole" href={`#${p.id}`} aria-label={`${p.title}, ${p.org}, ${p.dates}`}><i></i><span>{p.short}</span></a>
             {p.parts.map((q) => (
               <a class="part" href={`#${q.id}`} data-for={q.id} data-kind={q.kind} aria-label={`${q.short}, ${q.kind}, ${q.dates}`}
@@ -171,13 +172,18 @@ const sections = [
   const parts = periods.flatMap((p) => p.parts);
   const stops: Stop[] = [...periods, ...parts];
 
+  let range = 0, inset = 0, length = 0, sideways = false;
+
+  // What sits just below the top of the window is what is being read. The footer
+  // is tall enough for the last entry to get there too.
+  const lead = 64;
+  const lineAt = (y: number) => y + inset + lead;
+
   // Everything that needs layout is measured here, not on every frame.
-  let view = 0, range = 0, inset = 0, length = 0, sideways = false;
   function measure() {
-    view = innerHeight;
-    range = Math.max(1, document.documentElement.scrollHeight - view);
+    range = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     sideways = getComputedStyle(time).position === 'sticky';
-    inset = sideways ? time.offsetHeight + 24 : 96;
+    inset = sideways ? time.offsetHeight + 8 : 48;
     length = sideways ? track.clientWidth : track.clientHeight;
     for (const p of stops) {
       // offsetTop ignores the entrance transform, a client rect would not.
@@ -185,12 +191,11 @@ const sections = [
       for (let el: HTMLElement | null = p.el; el; el = el.offsetParent as HTMLElement | null) p.top += el.offsetTop;
       p.bottom = p.top + p.el.offsetHeight;
     }
+    // The marker reaches the oldest date by the end of the page.
+    const final = periods[periods.length - 1];
+    final.bottom = Math.max(final.top + lead + 1, Math.min(final.bottom, lineAt(range)));
     aim();
   }
-
-  // The reading line moves from the top of the window to the bottom over the
-  // length of the page, so the first and the last entry are both reachable.
-  const lineAt = (y: number) => y + inset + (view - inset) * (y / range);
 
   let target = 0, shown = 0, active: Period | null = null, inside: Stop | null = null, frame = 0, last = 0;
   function light(s: Stop | null, on: boolean) {
@@ -217,7 +222,8 @@ const sections = [
   // Where the marker is for a reading line inside an entry. A line of text about
   // a smaller period pulls it to the dates of that period.
   function along(p: Period, line: number) {
-    let y = p.top, at = p.a;
+    let y = p.top + lead, at = p.a;
+    if (line <= y) return at;
     for (const [y2, at2] of [...p.parts.flatMap((q) => [[q.top, q.a], [q.bottom, q.b]]), [p.bottom, p.b]]) {
       if (line < y2) return at + (at2 - at) * ((line - y) / (y2 - y));
       y = y2; at = at2;
@@ -249,11 +255,10 @@ const sections = [
     frame = shown === target ? 0 : requestAnimationFrame(step);
   }
 
-  // Scrolls to the spot where this is what is being read.
-  const show = (p: Stop, behavior: ScrollBehavior) => {
-    const y = parts.includes(p) ? (p.top + p.bottom) / 2 : p.top + 2;
-    scrollTo({ top: ((y - inset) * range) / (range + view - inset), behavior });
-  };
+  // Scrolls this to the top of the window. A single line stops a little lower,
+  // on the reading line.
+  const show = (p: Stop, behavior: ScrollBehavior) =>
+    scrollTo({ top: p.top - inset - (parts.includes(p) ? lead - 16 : 0), behavior });
 
   // On the strip some bars are a few pixels wide, so a tap counts for whatever is
   // closest, as if everything were at least 24 pixels wide.
@@ -283,7 +288,7 @@ const sections = [
   calm.addEventListener('change', aim);
   measure();
 
-  // The browser puts a linked entry at the very top, where the reading line isn't.
+  // The browser is a little off here, because entries slide in while they appear.
   // A reload keeps the position it had.
   const linked = stops.find((p) => '#' + p.el.id === location.hash);
   const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
